@@ -1,38 +1,38 @@
 <template>
   <div>
     <!-- Header -->
-    <div class="mb-6">
-      <h2 class="text-3xl font-bold text-gray-800">Жалбе</h2>
-      <p class="text-gray-600 mt-2">Управљајте жалбама</p>
+    <div class="mb-5">
+      <h2 class="text-2xl font-bold text-slate-800">Жалбе</h2>
+      <p class="text-sm text-slate-500 mt-1">Управљајте жалбама</p>
     </div>
 
     <!-- Podnosilac Context Card -->
-    <div v-if="selectedPodnosilacData" class="bg-slate-50 rounded-xl shadow-md p-6 mb-6 border-2 border-slate-200">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-4">
-          <div class="w-16 h-16 bg-blue-700 rounded-full flex items-center justify-center text-white font-bold text-xl">
+    <div v-if="selectedPodnosilacData" class="bg-blue-50/60 rounded-xl shadow-sm p-5 mb-5 border border-blue-200">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center space-x-4 min-w-0">
+          <div class="w-12 h-12 flex-shrink-0 bg-blue-800 rounded-full flex items-center justify-center text-white font-bold text-base">
             {{ selectedPodnosilacData.ime_podnosioca_zalbe?.[0] }}{{ selectedPodnosilacData.prezime_podnosioca_zalbe?.[0] }}
           </div>
-          <div>
-            <h3 class="text-xl font-bold text-gray-800">
+          <div class="min-w-0">
+            <h3 class="text-lg font-bold text-slate-800 truncate">
               {{ selectedPodnosilacData.ime_podnosioca_zalbe }} {{ selectedPodnosilacData.prezime_podnosioca_zalbe }}
             </h3>
-            <div class="flex gap-4 mt-2 text-sm text-gray-600">
-              <div v-if="selectedPodnosilacData.jmbg_podnosioca_zalbe">
-                <span class="font-medium">JMBG:</span> {{ selectedPodnosilacData.jmbg_podnosioca_zalbe }}
+            <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-sm text-slate-600">
+              <div v-if="selectedPodnosilacData.jmbg_podnosioca_zalbe" class="tabular-nums">
+                <span class="font-medium text-slate-700">ЈМБГ:</span> {{ selectedPodnosilacData.jmbg_podnosioca_zalbe }}
               </div>
               <div v-if="selectedPodnosilacData.institucija_podnosioca_zalbe">
-                <span class="font-medium">Институција:</span> {{ selectedPodnosilacData.institucija_podnosioca_zalbe }}
+                <span class="font-medium text-slate-700">Институција:</span> {{ selectedPodnosilacData.institucija_podnosioca_zalbe }}
               </div>
             </div>
           </div>
         </div>
         <button
           @click="clearPodnosilacFilter"
-          class="text-gray-600 hover:text-gray-800 transition duration-200"
+          class="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-white/80 transition duration-150"
           title="Прикажи све жалбе"
         >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -40,177 +40,233 @@
     </div>
 
     <!-- Search and Filter -->
-    <div class="bg-white rounded-xl shadow-md p-6 mb-6">
-      <div class="flex items-end gap-4">
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-5">
+      <div class="flex flex-wrap items-end gap-3">
         <button
           @click="openModal('create')"
-          class="bg-blue-800 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-900 transition duration-200 flex items-center space-x-2"
+          class="h-[42px] bg-blue-800 text-white px-5 rounded-lg font-medium hover:bg-blue-900 transition duration-150 flex items-center gap-2 shadow-sm"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
           </svg>
           <span>Додај жалбу</span>
         </button>
-        <div class="w-64">
-          <label class="block text-sm font-medium text-gray-700 mb-2">Брза претрага</label>
+        <div class="w-full sm:w-72">
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Брза претрага</label>
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="Пријемни број, број решења..."
-            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-transparent"
+            placeholder="Пријемни број, број решења, име..."
+            class="w-full h-[42px] px-3.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 transition"
           />
         </div>
-        <div class="flex items-end gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button
             @click="resetFilters"
-            class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition duration-200"
+            class="h-[42px] px-4 bg-slate-100 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-200 transition duration-150"
           >
             Ресетуј
           </button>
           <button
             @click="openAdvancedSearch"
-            class="px-4 py-2 bg-blue-800 text-white rounded-lg hover:bg-blue-900 transition duration-200 flex items-center gap-2"
+            class="h-[42px] px-4 bg-blue-800 text-white text-sm font-medium rounded-lg hover:bg-blue-900 transition duration-150 flex items-center gap-2"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
             </svg>
-            Напредна претрага
+            <span>Напредна претрага</span>
+            <span
+              v-if="activeAdvancedFilters.length > 0"
+              class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-semibold bg-white text-blue-900"
+            >
+              {{ activeAdvancedFilters.length }}
+            </span>
           </button>
           <button
             @click="exportExcel"
-            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200 flex items-center gap-2"
+            class="h-[42px] px-4 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition duration-150 flex items-center gap-2"
             title="Извези у Excel"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             Excel
           </button>
           <button
             @click="exportPdf"
-            class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-200 flex items-center gap-2"
+            class="h-[42px] px-4 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition duration-150 flex items-center gap-2"
             title="Извези у PDF"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
             </svg>
             PDF
           </button>
         </div>
       </div>
+
+      <!-- Active Advanced Filter Chips -->
+      <div v-if="activeAdvancedFilters.length > 0" class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-slate-500">Активни филтери:</span>
+        <span
+          v-for="(filter, idx) in activeAdvancedFilters"
+          :key="idx"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-900 border border-blue-200"
+        >
+          <span>{{ formatFilterChip(filter) }}</span>
+          <button
+            @click="removeActiveFilter(idx)"
+            class="text-blue-700 hover:text-blue-950 rounded-full p-0.5 hover:bg-blue-100 transition"
+            title="Уклони филтер"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </span>
+        <button
+          @click="resetFilters"
+          class="text-xs font-medium text-slate-500 hover:text-red-600 underline ml-1 transition"
+        >
+          Очисти све
+        </button>
+      </div>
     </div>
 
     <!-- Table -->
-    <div class="bg-white rounded-xl shadow-md overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50">
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto relative">
+        <table class="min-w-full divide-y divide-slate-200">
+          <thead class="bg-slate-50">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Акције</th>
+              <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Акције</th>
               <th
                 @click="toggleSort('prijemni_broj')"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors select-none"
               >
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1.5">
                   Пријемни број
-                  <span v-if="sortBy === 'prijemni_broj'" class="text-blue-800">
+                  <span v-if="sortBy === 'prijemni_broj'" class="text-blue-800 font-bold">
                     {{ sortDirection === 'asc' ? '↑' : '↓' }}
                   </span>
+                  <span v-else class="text-slate-300 text-[11px]">↕</span>
                 </div>
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Подносилац жалбе</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Институција</th>
+              <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Подносилац жалбе</th>
+              <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Институција</th>
               <th
                 @click="toggleSort('datum_prijema_zalbe')"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors select-none"
               >
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1.5">
                   Датум пријема
-                  <span v-if="sortBy === 'datum_prijema_zalbe'" class="text-blue-800">
+                  <span v-if="sortBy === 'datum_prijema_zalbe'" class="text-blue-800 font-bold">
                     {{ sortDirection === 'asc' ? '↑' : '↓' }}
                   </span>
+                  <span v-else class="text-slate-300 text-[11px]">↕</span>
                 </div>
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Основ жалбе</th>
+              <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Основ жалбе</th>
               <th
                 @click="toggleSort('broj_resenja')"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors select-none"
               >
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1.5">
                   Број решења
-                  <span v-if="sortBy === 'broj_resenja'" class="text-blue-800">
+                  <span v-if="sortBy === 'broj_resenja'" class="text-blue-800 font-bold">
                     {{ sortDirection === 'asc' ? '↑' : '↓' }}
                   </span>
+                  <span v-else class="text-slate-300 text-[11px]">↕</span>
                 </div>
               </th>
               <th
                 @click="toggleSort('status_zalbe')"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors select-none"
               >
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1.5">
                   Статус
-                  <span v-if="sortBy === 'status_zalbe'" class="text-blue-800">
+                  <span v-if="sortBy === 'status_zalbe'" class="text-blue-800 font-bold">
                     {{ sortDirection === 'asc' ? '↑' : '↓' }}
                   </span>
+                  <span v-else class="text-slate-300 text-[11px]">↕</span>
                 </div>
               </th>
             </tr>
           </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            <tr v-for="zalba in zalbe" :key="zalba.id" class="hover:bg-gray-50">
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                <button
-                  @click="viewDetails(zalba)"
-                  class="text-blue-600 hover:text-blue-700 mr-3"
-                >
-                  Детаљи
-                </button>
-                <button
-                  @click="openModal('edit', zalba)"
-                  class="text-purple-600 hover:text-purple-900 mr-3"
-                >
-                  Измени
-                </button>
-                <button
-                  @click="copyZalba(zalba)"
-                  class="text-green-600 hover:text-green-900 mr-3"
-                  title="Копирај жалбу"
-                >
-                  Копирај
-                </button>
-                <button
-                  @click="deleteZalba(zalba.id)"
-                  class="text-red-600 hover:text-red-900"
-                >
-                  Обриши
-                </button>
+          <tbody class="bg-white divide-y divide-slate-200">
+            <tr v-if="loading && zalbe.length === 0">
+              <td colspan="8" class="px-6 py-12 text-center">
+                <div class="inline-flex items-center gap-3 text-sm text-slate-500">
+                  <div class="animate-spin rounded-full h-5 w-5 border-2 border-blue-800 border-t-transparent"></div>
+                  <span>Учитавање жалби...</span>
+                </div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm font-medium text-gray-900">{{ zalba.prijemni_broj }}</div>
+            </tr>
+            <tr v-else-if="!loading && zalbe.length === 0">
+              <td colspan="8" class="px-6 py-12 text-center">
+                <p class="text-sm font-medium text-slate-700">Нема пронађених жалби</p>
+                <p class="text-xs text-slate-500 mt-1">Покушајте да промените претрагу или уклоните активне филтере.</p>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+            </tr>
+            <tr
+              v-for="zalba in zalbe"
+              :key="zalba.id"
+              class="hover:bg-slate-50/80 transition-colors"
+              :class="{ 'opacity-60': loading }"
+            >
+              <td class="px-5 py-3.5 whitespace-nowrap text-sm font-medium">
+                <div class="flex items-center gap-2.5">
+                  <button
+                    @click="viewDetails(zalba)"
+                    class="text-blue-700 hover:text-blue-900 transition-colors"
+                  >
+                    Детаљи
+                  </button>
+                  <button
+                    @click="openModal('edit', zalba)"
+                    class="text-slate-700 hover:text-blue-800 transition-colors"
+                  >
+                    Измени
+                  </button>
+                  <button
+                    @click="copyZalba(zalba)"
+                    class="text-emerald-700 hover:text-emerald-900 transition-colors"
+                    title="Копирај жалбу"
+                  >
+                    Копирај
+                  </button>
+                  <button
+                    @click="deleteZalba(zalba.id)"
+                    class="text-red-600 hover:text-red-800 transition-colors"
+                  >
+                    Обриши
+                  </button>
+                </div>
+              </td>
+              <td class="px-5 py-3.5 whitespace-nowrap">
+                <div class="text-sm font-semibold text-slate-900 tabular-nums">{{ zalba.prijemni_broj }}</div>
+              </td>
+              <td class="px-5 py-3.5 whitespace-nowrap text-sm text-slate-700">
                 {{ zalba.podnosilac ? `${zalba.podnosilac.ime_podnosioca_zalbe} ${zalba.podnosilac.prezime_podnosioca_zalbe}` : '-' }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <td class="px-5 py-3.5 text-sm text-slate-600 max-w-[240px] truncate" :title="zalba.podnosilac?.institucija_podnosioca_zalbe || ''">
                 {{ zalba.podnosilac?.institucija_podnosioca_zalbe || '-' }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <td class="px-5 py-3.5 whitespace-nowrap text-sm text-slate-600 tabular-nums">
                 {{ formatDate(zalba.datum_prijema_zalbe) }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <td class="px-5 py-3.5 text-sm text-slate-600 max-w-[240px] truncate" :title="typeof zalba.osnov_zalbe === 'object' && zalba.osnov_zalbe !== null ? zalba.osnov_zalbe.osnov_zalbe : (zalba.osnov_zalbe || '')">
                 {{
                   typeof zalba.osnov_zalbe === 'object' && zalba.osnov_zalbe !== null
                     ? zalba.osnov_zalbe.osnov_zalbe
                     : zalba.osnov_zalbe || '-'
                 }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <td class="px-5 py-3.5 whitespace-nowrap text-sm text-slate-600 tabular-nums">
                 {{ zalba.broj_resenja || '-' }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span :class="['px-3 py-1 rounded-full text-xs font-medium', getStatusClass(zalba.status_zalbe)]">
-                  {{ zalba.status_zalbe }}
-                </span>
+              <td class="px-5 py-3.5 whitespace-nowrap">
+                <StatusBadge :status="zalba.status_zalbe" />
               </td>
             </tr>
           </tbody>
@@ -218,25 +274,25 @@
       </div>
 
       <!-- Pagination -->
-      <div class="bg-gray-50 px-6 py-3 flex items-center justify-between border-t border-gray-200">
-        <div class="text-sm text-gray-700">
-          Приказано <span class="font-medium">{{ from }}-{{ to }}</span> од <span class="font-medium">{{ total }}</span> укупно
+      <div class="bg-slate-50 px-5 py-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+        <div class="text-sm text-slate-600 tabular-nums">
+          Приказано <span class="font-semibold text-slate-800">{{ from || 0 }}-{{ to || 0 }}</span> од <span class="font-semibold text-slate-800">{{ total || 0 }}</span> укупно
         </div>
-        <div class="flex space-x-2">
+        <div class="flex items-center gap-2">
           <button
             @click="goToPage(currentPage - 1)"
-            :disabled="currentPage === 1"
-            class="px-3 py-1 border border-gray-300 rounded-md text-sm bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            :disabled="currentPage <= 1 || loading"
+            class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm font-medium bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
             Претходна
           </button>
-          <span class="px-3 py-1 text-sm text-gray-700">
+          <span class="px-3 py-1.5 text-sm text-slate-700 tabular-nums">
             Страна {{ currentPage }} од {{ lastPage }}
           </span>
           <button
             @click="goToPage(currentPage + 1)"
-            :disabled="currentPage === lastPage"
-            class="px-3 py-1 border border-gray-300 rounded-md text-sm bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            :disabled="currentPage >= lastPage || loading"
+            class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm font-medium bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
             Следећа
           </button>
@@ -246,18 +302,52 @@
 
     <!-- Modal for Create/Edit -->
     <teleport to="body">
-      <div v-if="showModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
-          <div class="p-6 border-b border-gray-200 sticky top-0 bg-white z-10">
-            <h3 class="text-2xl font-bold text-gray-800">
+      <div v-if="showModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
+        <div ref="modalScrollRef" class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
+          <div class="px-6 py-4 border-b border-slate-200 sticky top-0 bg-white/95 backdrop-blur z-10 flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-xl font-bold text-slate-800">
               {{ modalMode === 'create' ? 'Додај нову жалбу' : 'Измени жалбу' }}
             </h3>
+            <div class="flex items-center gap-2">
+              <div v-if="modalMode === 'edit'" class="hidden sm:flex items-center gap-1.5 mr-2">
+                <button
+                  type="button"
+                  @click="scrollToSection('zalba-sekcija-1')"
+                  class="px-2.5 py-1 text-xs font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-800 transition"
+                >
+                  1. Основни подаци
+                </button>
+                <button
+                  type="button"
+                  @click="scrollToSection('zalba-sekcija-2')"
+                  class="px-2.5 py-1 text-xs font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-800 transition"
+                >
+                  2. Комисија
+                </button>
+                <button
+                  type="button"
+                  @click="scrollToSection('zalba-sekcija-3')"
+                  class="px-2.5 py-1 text-xs font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-800 transition"
+                >
+                  3. Управни суд
+                </button>
+              </div>
+              <button
+                type="button"
+                @click="closeModal"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                aria-label="Затвори"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
           </div>
 
           <form @submit.prevent="submitForm" class="p-6 space-y-6">
             <!-- SEKCIJA 1: Основни подаци жалбе -->
-            <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
-<!--              <h4 class="text-lg font-semibold text-gray-800 mb-4">Основни подаци жалбе</h4>-->
+            <div id="zalba-sekcija-1" class="bg-slate-50/80 rounded-xl p-6 border border-slate-200 border-l-4 border-l-blue-800 scroll-mt-20">
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-2">Подносилац жалбе *</label>
@@ -376,8 +466,7 @@
             <!-- EDIT MODE ONLY SECTIONS -->
             <template v-if="modalMode === 'edit'">
               <!-- SEKCIJA 2: Komisija i upravni sud -->
-              <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
-<!--                <h4 class="text-lg font-semibold text-gray-800 mb-4">Komisija i upravni sud</h4>-->
+              <div id="zalba-sekcija-2" class="bg-slate-50/80 rounded-xl p-6 border border-slate-200 border-l-4 border-l-slate-500 scroll-mt-20">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Датум предаје комисији</label>
@@ -488,7 +577,10 @@
                   </div>
 
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Датум истицања доношење</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                      Датум истицања доношење
+                      <span class="text-xs font-normal text-slate-400 ml-1">(аутоматски +1 мес.)</span>
+                    </label>
                     <VueDatePicker
                       v-model="form.datum_isticanja_donosenje"
                       format="dd.MM.yyyy"
@@ -503,8 +595,7 @@
               </div>
 
               <!-- SEKCIJA 3: Tužba upućena Upravnom sudu Srbije -->
-              <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
-<!--                <h4 class="text-lg font-semibold text-gray-800 mb-4">Tužba upućena Upravnom sudu Srbije</h4>-->
+              <div id="zalba-sekcija-3" class="bg-slate-50/80 rounded-xl p-6 border border-slate-200 border-l-4 border-l-sky-700 scroll-mt-20">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Датум пријема тужбе од УС</label>
@@ -607,7 +698,7 @@
                   </div>
 
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Достављeница</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Доставница</label>
                     <VueDatePicker
                       v-model="form.dostavnica"
                       format="dd.MM.yyyy"
@@ -647,7 +738,7 @@
       <div v-if="showAdvancedSearch" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
           <!-- Header -->
-          <div class="p-6 border-b flex items-center justify-between bg-purple-50">
+          <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
             <div>
               <h3 class="text-2xl font-bold text-gray-800">Напредна претрага</h3>
               <p class="text-sm text-gray-600 mt-1">Креирајте сложене филтере за претрагу жалби</p>
@@ -702,7 +793,7 @@
                     <option value="datum_resenja_zk_po_presudi_us">Датум решења ЖК по пресуди УС</option>
                     <option value="broj_resenja_zk_po_presudi_us">Број решења ЖК по пресуди УС</option>
                     <option value="naknada">Накнада</option>
-                    <option value="dostavnica">Достављeница</option>
+                    <option value="dostavnica">Доставница</option>
                   </select>
                 </div>
 
@@ -805,7 +896,7 @@
             <!-- Add Filter Button -->
             <button
               @click="addFilter"
-              class="mt-4 w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-purple-500 hover:text-blue-700 transition flex items-center justify-center gap-2"
+              class="mt-4 w-full px-4 py-3 border-2 border-dashed border-slate-300 rounded-lg text-slate-600 hover:border-blue-700 hover:text-blue-800 transition flex items-center justify-center gap-2"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -945,10 +1036,7 @@
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-500 mb-1">Статус жалбе</label>
-                  <span v-if="selectedZalba.status_zalbe" :class="['px-3 py-1 rounded-full text-xs font-medium', getStatusClass(selectedZalba.status_zalbe)]">
-                    {{ selectedZalba.status_zalbe }}
-                  </span>
-                  <p v-else class="text-gray-900">-</p>
+                  <StatusBadge :status="selectedZalba.status_zalbe" />
                 </div>
               </div>
             </div>
@@ -994,17 +1082,23 @@
                   <p class="text-gray-900">{{ selectedZalba.naknada || '-' }}</p>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-500 mb-1">Достављeница</label>
+                  <label class="block text-sm font-medium text-gray-500 mb-1">Доставница</label>
                   <p class="text-gray-900">{{ formatDate(selectedZalba.dostavnica) }}</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="p-6 border-t border-gray-200 flex justify-end sticky bottom-0 bg-white">
+          <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3 sticky bottom-0 bg-white">
+            <button
+              @click="editFromDetails"
+              class="px-5 py-2 bg-blue-800 text-white rounded-lg text-sm font-medium hover:bg-blue-900 transition"
+            >
+              Измени жалбу
+            </button>
             <button
               @click="closeDetailsModal"
-              class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
+              class="px-5 py-2 bg-slate-100 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-200 transition"
             >
               Затвори
             </button>
@@ -1043,62 +1137,30 @@
         </div>
       </div>
     </teleport>
-
-    <!-- Toast Notification -->
-    <teleport to="body">
-      <transition
-        enter-active-class="transform transition duration-300 ease-out"
-        enter-from-class="translate-x-full opacity-0"
-        enter-to-class="translate-x-0 opacity-100"
-        leave-active-class="transform transition duration-200 ease-in"
-        leave-from-class="translate-x-0 opacity-100"
-        leave-to-class="translate-x-full opacity-0"
-      >
-        <div
-          v-if="showToast"
-          class="fixed top-4 right-4 z-50 max-w-sm w-full shadow-lg rounded-lg pointer-events-auto"
-          :class="toastType === 'success' ? 'bg-green-500' : 'bg-red-500'"
-        >
-          <div class="flex items-center p-4">
-            <div class="flex-shrink-0">
-              <svg v-if="toastType === 'success'" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <svg v-else class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div class="ml-3 flex-1">
-              <p class="text-sm font-medium text-white">{{ toastMessage }}</p>
-            </div>
-            <button @click="showToast = false" class="ml-4 flex-shrink-0 text-white hover:text-gray-200">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </transition>
-    </teleport>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch, nextTick } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axios from 'axios';
 import vSelect from 'vue-select';
 import SifarnikSelect from '@/components/SifarnikSelect.vue';
+import StatusBadge from '@/components/StatusBadge.vue';
+import { useToastStore } from '@/stores/toast';
 import 'vue-select/dist/vue-select.css';
 import { useSorting } from '../composables/useSorting';
 
 const route = useRoute();
 const router = useRouter();
+const toastStore = useToastStore();
 
 const zalbe = ref([]);
+const loading = ref(false);
 const searchQuery = ref('');
 const showModal = ref(false);
 const modalMode = ref('create');
+const modalScrollRef = ref(null);
 const saving = ref(false);
 const isLoadingForm = ref(false);
 const showAdvancedSearch = ref(false);
@@ -1112,11 +1174,6 @@ const selectedPodnosilacData = ref(null);
 // Delete confirmation modal
 const showDeleteConfirm = ref(false);
 const deleteTargetId = ref(null);
-
-// Toast notifications
-const showToast = ref(false);
-const toastMessage = ref('');
-const toastType = ref('success');
 
 // Pagination
 const currentPage = ref(1);
@@ -1550,17 +1607,121 @@ const getSifarnikConfig = (field) => sifarnikFields[field] || { reduce: v => v, 
 
 const getSifarnikOptions = (field) => sifarnikFields[field] ? sifarnikFields[field].options() : [];
 
+const fieldLabels = {
+  prijemni_broj: 'Пријемни број',
+  broj_resenja: 'Број решења',
+  podnosioci_zalbe: 'Подносилац жалбе',
+  institucija: 'Институција',
+  datum_prijema_zalbe: 'Датум пријема жалбе',
+  datum_vracanja_na_dopunu: 'Датум враћања на допуну',
+  rok_za_dopunu: 'Рок за допуну',
+  datum_prijema_dopune: 'Датум пријема допуне',
+  osnov_zalbe: 'Основ жалбе',
+  napomena: 'Напомена',
+  datum_predaje_komisiji: 'Датум предаје комисији',
+  datum_resavanja_na_zk: 'Датум решавања на ЖК',
+  datum_ekspedicije_ds_organu: 'Датум експедиције ДС органу',
+  izvestilac_sa_zalbama: 'Известилац са жалбама',
+  komisije_zkv: 'Комисија ЖКВ',
+  tipovi_resenja: 'Типови решења',
+  clanovi_komisije1: 'Члан комисије 1',
+  clanovi_komisije2: 'Члан комисије 2',
+  datum_isticanja_donosenje: 'Датум истицања доношење',
+  status_zalbe: 'Статус жалбе',
+  datum_prijema_tuzbe_od_us: 'Датум пријема тужбе од УС',
+  datum_ekspedicije_odgovora_zk: 'Датум експедиције одговора ЖК',
+  datum_prijema_odluke_us: 'Датум пријема одлуке УС',
+  tipovi_presude_us: 'Тип пресуде УС',
+  broj_odluke_us: 'Број одлуке УС',
+  datum_donosenja_odluke_us: 'Датум доношења одлуке УС',
+  datum_resenja_zk_po_presudi_us: 'Датум решења ЖК по пресуди УС',
+  broj_resenja_zk_po_presudi_us: 'Број решења ЖК по пресуди УС',
+  naknada: 'Накнада',
+  dostavnica: 'Доставница'
+};
+
+const operatorLabels = {
+  equals: '=',
+  not_equals: '≠',
+  contains: 'садржи',
+  starts_with: 'почиње са',
+  ends_with: 'завршава се са',
+  between: 'између',
+  greater_than: '>',
+  less_than: '<',
+  greater_or_equal: '≥',
+  less_or_equal: '≤',
+  is_null: 'празан',
+  is_not_null: 'није празан'
+};
+
 const getFieldType = (field) => {
   const dateFields = [
     'datum_prijema_zalbe',
     'datum_vracanja_na_dopunu',
     'rok_za_dopunu',
     'datum_prijema_dopune',
-    'datum_resavanja_na_zk'
+    'datum_predaje_komisiji',
+    'datum_resavanja_na_zk',
+    'datum_ekspedicije_ds_organu',
+    'datum_isticanja_donosenje',
+    'datum_prijema_tuzbe_od_us',
+    'datum_ekspedicije_odgovora_zk',
+    'datum_prijema_odluke_us',
+    'datum_donosenja_odluke_us',
+    'datum_resenja_zk_po_presudi_us',
+    'dostavnica'
   ];
   if (dateFields.includes(field)) return 'date';
   if (sifarnikFields[field]) return 'sifarnik';
   return 'text';
+};
+
+const formatFilterValue = (field, val) => {
+  if (val === null || val === undefined || val === '') return '';
+  if (getFieldType(field) === 'date') {
+    return formatDate(val);
+  }
+  if (sifarnikFields[field]) {
+    const cfg = sifarnikFields[field];
+    const match = cfg.options().find(opt => String(cfg.reduce(opt)) === String(val));
+    return match ? cfg.label(match) : String(val);
+  }
+  return String(val);
+};
+
+const formatFilterChip = (filter) => {
+  const label = fieldLabels[filter.field] || filter.field;
+  const op = operatorLabels[filter.operator] || filter.operator;
+  if (['is_null', 'is_not_null'].includes(filter.operator)) {
+    return `${label}: ${op}`;
+  }
+  if (filter.operator === 'between') {
+    return `${label}: ${formatFilterValue(filter.field, filter.value)} – ${formatFilterValue(filter.field, filter.value2)}`;
+  }
+  return `${label} ${op} ${formatFilterValue(filter.field, filter.value)}`;
+};
+
+const removeActiveFilter = (index) => {
+  activeAdvancedFilters.value.splice(index, 1);
+  fetchZalbe(1);
+};
+
+const scrollToSection = (sectionId) => {
+  const container = modalScrollRef.value;
+  if (!container) return;
+  const el = container.querySelector(`#${sectionId}`);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+};
+
+const editFromDetails = () => {
+  const target = selectedZalba.value;
+  closeDetailsModal();
+  if (target) {
+    openModal('edit', target);
+  }
 };
 
 // Vrednost se ne unosi dok se ne izabere operator
@@ -1717,13 +1878,13 @@ const deleteZalba = (id) => {
 const confirmDelete = async () => {
   try {
     await axios.delete(`/zalbe/${deleteTargetId.value}`);
-    await fetchZalbe();
+    await fetchZalbe(currentPage.value);
     showDeleteConfirm.value = false;
     deleteTargetId.value = null;
-    showToastNotification('Žalba uspešno obrisana!', 'success');
+    showToastNotification('Жалба успешно обрисана!', 'success');
   } catch (error) {
     console.error('Error deleting zalba:', error);
-    showToastNotification('Greška prilikom brisanja.', 'error');
+    showToastNotification('Грешка приликом брисања.', 'error');
   }
 };
 
@@ -1733,15 +1894,13 @@ const cancelDelete = () => {
 };
 
 const showToastNotification = (message, type = 'success') => {
-  toastMessage.value = message;
-  toastType.value = type;
-  showToast.value = true;
-  setTimeout(() => {
-    showToast.value = false;
-  }, 3000);
+  toastStore.show(message, type);
 };
 
+let zalbeRequestSeq = 0;
 const fetchZalbe = async (page = 1) => {
+  const reqId = ++zalbeRequestSeq;
+  loading.value = true;
   try {
     const params = {
       page,
@@ -1760,6 +1919,7 @@ const fetchZalbe = async (page = 1) => {
     }
 
     const response = await axios.get('/zalbe', { params });
+    if (reqId !== zalbeRequestSeq) return;
     zalbe.value = response.data.data;
     currentPage.value = response.data.current_page;
     lastPage.value = response.data.last_page;
@@ -1767,8 +1927,13 @@ const fetchZalbe = async (page = 1) => {
     from.value = response.data.from;
     to.value = response.data.to;
   } catch (error) {
+    if (reqId !== zalbeRequestSeq) return;
     console.error('Error fetching zalbe:', error);
     showToastNotification('Грешка при учитавању жалби. Молимо покушајте поново.', 'error');
+  } finally {
+    if (reqId === zalbeRequestSeq) {
+      loading.value = false;
+    }
   }
 };
 
@@ -1830,9 +1995,13 @@ const fetchSifarnici = async () => {
   }
 };
 
-// Watch search changes to reset to page 1
+// Watch search changes with debounce to reset to page 1
+let searchDebounceTimer = null;
 watch(searchQuery, () => {
-  fetchZalbe(1);
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(() => {
+    fetchZalbe(1);
+  }, 350);
 });
 
 // Watch for route query parameter changes
@@ -1900,30 +2069,32 @@ watch([() => form.value.datum_resavanja_na_zk, () => form.value.datum_ekspedicij
   }
 );
 
+const handleKeydown = (e) => {
+  if (e.key !== 'Escape') return;
+  if (showDeleteConfirm.value) {
+    cancelDelete();
+  } else if (showDetailsModal.value) {
+    closeDetailsModal();
+  } else if (showAdvancedSearch.value) {
+    closeAdvancedSearch();
+  } else if (showModal.value) {
+    closeModal();
+  }
+};
+
 onMounted(() => {
   fetchZalbe();
   fetchSifarnici();
+  window.addEventListener('keydown', handleKeydown);
+});
+
+onUnmounted(() => {
+  clearTimeout(searchDebounceTimer);
+  window.removeEventListener('keydown', handleKeydown);
 });
 </script>
 
 <style scoped>
-:deep(.vue-select-custom .vs__dropdown-toggle) {
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
-  padding: 0.5rem 1rem;
-}
-
-:deep(.vue-select-custom .vs__dropdown-toggle:hover) {
-  border-color: #9333ea;
-}
-
-:deep(.vue-select-custom .vs__dropdown-toggle:focus-within) {
-  border-color: transparent;
-  ring: 2px;
-  ring-color: #9333ea;
-  box-shadow: 0 0 0 2px #9333ea40;
-}
-
 /* Izabrana vrednost ostaje u jednom redu, visak se skracuje sa "..." */
 :deep(.vue-select-custom .vs__selected-options) {
   flex-wrap: nowrap;

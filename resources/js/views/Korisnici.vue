@@ -1,113 +1,132 @@
 <template>
-  <div class="space-y-6">
-    <!-- Header with Add button -->
-    <div class="bg-white rounded-lg shadow-sm p-6">
-      <div class="flex justify-between items-center">
-        <h2 class="text-2xl font-bold text-gray-800">Корисници</h2>
+  <div>
+    <!-- Header -->
+    <div class="mb-5">
+      <h2 class="text-2xl font-bold text-slate-800">Корисници</h2>
+      <p class="text-sm text-slate-500 mt-1">Управљајте корисничким налозима и улогама</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-5">
+      <div class="flex flex-wrap items-end gap-3">
         <button
           @click="openModal('add')"
-          class="bg-blue-800 text-white px-4 py-2 rounded-lg hover:bg-blue-900 transition duration-200"
+          class="h-[42px] bg-blue-800 text-white px-5 rounded-lg font-medium hover:bg-blue-900 transition duration-150 flex items-center gap-2 shadow-sm"
         >
-          Додај корисника
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+          <span>Додај корисника</span>
+        </button>
+        <div class="w-full sm:w-64">
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Претрага</label>
+          <input
+            v-model="filters.search"
+            type="text"
+            placeholder="Име или имејл..."
+            class="w-full h-[42px] px-3.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 transition"
+          />
+        </div>
+        <div class="w-full sm:w-48">
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Улога</label>
+          <select
+            v-model="filters.role"
+            @change="fetchKorisnici(1)"
+            class="w-full h-[42px] px-3.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 transition"
+          >
+            <option value="">Све улоге</option>
+            <option value="admin">Администратор</option>
+            <option value="user">Корисник</option>
+          </select>
+        </div>
+        <button
+          @click="resetFilters"
+          class="h-[42px] px-4 bg-slate-100 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-200 transition duration-150"
+        >
+          Ресетуј
         </button>
       </div>
     </div>
 
-    <!-- Filters -->
-    <div class="bg-white rounded-lg shadow-sm p-6">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Претрага</label>
-          <input
-            v-model="filters.search"
-            @input="fetchКорисници(1)"
-            type="text"
-            placeholder="Име или емаил..."
-            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-transparent"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Улога</label>
-          <select
-            v-model="filters.role"
-            @change="fetchКорисници(1)"
-            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-transparent"
-          >
-            <option value="">Све улоге</option>
-            <option value="admin">Admin</option>
-            <option value="user">Korisnik</option>
-          </select>
-        </div>
-        <div class="flex items-end">
-          <button
-            @click="resetFilters"
-            class="w-full bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition duration-200"
-          >
-            Ресетуј филтере
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- Table -->
-    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gradient-to-r from-purple-50 to-pink-50">
+        <table class="min-w-full divide-y divide-slate-200">
+          <thead class="bg-slate-50">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+              <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Име
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                Email
+              <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Имејл
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+              <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Улога
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+              <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Датум креирања
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+              <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Акције
               </th>
             </tr>
           </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            <tr v-for="korisnik in korisnici.data" :key="korisnik.id" class="hover:bg-gray-50 transition-colors duration-150">
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm font-medium text-gray-900">{{ korisnik.name }}</div>
+          <tbody class="bg-white divide-y divide-slate-200">
+            <tr v-if="loading && korisnici.data.length === 0">
+              <td colspan="5" class="px-6 py-12 text-center">
+                <div class="inline-flex items-center gap-3 text-sm text-slate-500">
+                  <div class="animate-spin rounded-full h-5 w-5 border-2 border-blue-800 border-t-transparent"></div>
+                  <span>Учитавање корисника...</span>
+                </div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm text-gray-600">{{ korisnik.email }}</div>
+            </tr>
+            <tr v-else-if="!loading && korisnici.data.length === 0">
+              <td colspan="5" class="px-6 py-12 text-center">
+                <p class="text-sm font-medium text-slate-700">Нема пронађених корисника</p>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap">
+            </tr>
+            <tr
+              v-for="korisnik in korisnici.data"
+              :key="korisnik.id"
+              class="hover:bg-slate-50/80 transition-colors"
+              :class="{ 'opacity-60': loading }"
+            >
+              <td class="px-5 py-3.5 whitespace-nowrap">
+                <div class="text-sm font-medium text-slate-900">{{ korisnik.name }}</div>
+              </td>
+              <td class="px-5 py-3.5 whitespace-nowrap">
+                <div class="text-sm text-slate-600">{{ korisnik.email }}</div>
+              </td>
+              <td class="px-5 py-3.5 whitespace-nowrap">
                 <span
                   :class="korisnik.role === 'admin'
-                    ? 'bg-slate-100 text-purple-800'
-                    : 'bg-gray-100 text-gray-800'"
-                  class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+                    ? 'bg-blue-50 text-blue-800 ring-blue-600/20'
+                    : 'bg-slate-100 text-slate-700 ring-slate-600/20'"
+                  class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full ring-1 ring-inset"
                 >
-                  {{ korisnik.role === 'admin' ? 'Admin' : 'Korisnik' }}
+                  {{ korisnik.role === 'admin' ? 'Администратор' : 'Корисник' }}
                 </span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+              <td class="px-5 py-3.5 whitespace-nowrap text-sm text-slate-600 tabular-nums">
                 {{ formatDate(korisnik.created_at) }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm">
-                <button
-                  @click="openModal('edit', korisnik)"
-                  class="bg-blue-600 text-white px-3 py-1 rounded-lg hover:bg-blue-700 transition duration-200 mr-2 text-xs"
-                >
-                  Измени
-                </button>
-                <button
-                  @click="confirmDelete(korisnik)"
-                  class="bg-gradient-to-r from-red-600 to-pink-600 text-white px-3 py-1 rounded-lg hover:from-red-700 hover:to-pink-700 transition duration-200 text-xs"
-                  :disabled="korisnik.id === currentUser.id"
-                  :class="{ 'opacity-50 cursor-not-allowed': korisnik.id === currentUser.id }"
-                >
-                  Обриши
-                </button>
+              <td class="px-5 py-3.5 whitespace-nowrap text-sm font-medium">
+                <div class="flex items-center gap-3">
+                  <button
+                    @click="openModal('edit', korisnik)"
+                    class="text-blue-700 hover:text-blue-900 transition-colors"
+                  >
+                    Измени
+                  </button>
+                  <button
+                    @click="confirmDelete(korisnik)"
+                    class="text-red-600 hover:text-red-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    :disabled="korisnik.id === currentUser?.id"
+                    :title="korisnik.id === currentUser?.id ? 'Не можете обрисати сопствени налог' : 'Обриши корисника'"
+                  >
+                    Обриши
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -115,126 +134,148 @@
       </div>
 
       <!-- Pagination -->
-      <div class="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
-        <div class="flex items-center justify-between">
-          <div class="text-sm text-gray-700">
-            Prikazano <span class="font-medium">{{ korisnici.from || 0 }}</span> do
-            <span class="font-medium">{{ korisnici.to || 0 }}</span> od
-            <span class="font-medium">{{ korisnici.total || 0 }}</span> rezultata
-          </div>
-          <div class="flex gap-2">
-            <button
-              v-for="page in visiblePages"
-              :key="page"
-              @click="fetchКорисници(page)"
-              :class="page === korisnici.current_page
-                ? 'bg-purple-600 text-white'
-                : 'bg-white text-gray-700 hover:bg-gray-100'"
-              class="px-3 py-1 rounded-md border border-gray-300 text-sm font-medium transition duration-150"
-            >
-              {{ page }}
-            </button>
-          </div>
+      <div class="bg-slate-50 px-5 py-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+        <div class="text-sm text-slate-600 tabular-nums">
+          Приказано <span class="font-semibold text-slate-800">{{ korisnici.from || 0 }}-{{ korisnici.to || 0 }}</span> од
+          <span class="font-semibold text-slate-800">{{ korisnici.total || 0 }}</span> укупно
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            @click="fetchKorisnici(korisnici.current_page - 1)"
+            :disabled="korisnici.current_page <= 1 || loading"
+            class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm font-medium bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+          >
+            Претходна
+          </button>
+          <span class="px-3 py-1.5 text-sm text-slate-700 tabular-nums">
+            Страна {{ korisnici.current_page }} од {{ korisnici.last_page }}
+          </span>
+          <button
+            @click="fetchKorisnici(korisnici.current_page + 1)"
+            :disabled="korisnici.current_page >= korisnici.last_page || loading"
+            class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm font-medium bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+          >
+            Следећа
+          </button>
         </div>
       </div>
     </div>
 
     <!-- Add/Edit Modal -->
     <teleport to="body">
-      <div v-if="showModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-          <div class="sticky top-0 bg-blue-800 text-white p-6 rounded-t-xl">
-            <h3 class="text-2xl font-bold">
+      <div v-if="showModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+          <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-xl font-bold text-slate-800">
               {{ modalMode === 'add' ? 'Додај новог корисника' : 'Измени корисника' }}
             </h3>
+            <button
+              type="button"
+              @click="closeModal"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+              aria-label="Затвори"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
 
-          <div class="p-6">
-            <div class="space-y-4">
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Име *</label>
-                <input
-                  v-model="form.name"
-                  type="text"
-                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-transparent"
-                  placeholder="Унесите име"
-                />
-              </div>
-
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Email *</label>
-                <input
-                  v-model="form.email"
-                  type="email"
-                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-transparent"
-                  placeholder="primer@email.com"
-                />
-              </div>
-
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                  Шифра {{ modalMode === 'edit' ? '(оставите празно да не мењате)' : '*' }}
-                </label>
-                <input
-                  v-model="form.password"
-                  type="password"
-                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-transparent"
-                  placeholder="••••••••"
-                />
-              </div>
-
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Улога *</label>
-                <select
-                  v-model="form.role"
-                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-transparent"
-                >
-                  <option value="">Изаберите улогу</option>
-                  <option value="admin">Admin</option>
-                  <option value="user">Korisnik</option>
-                </select>
-              </div>
+          <form @submit.prevent="saveKorisnik" class="p-6 space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Име *</label>
+              <input
+                v-model="form.name"
+                type="text"
+                required
+                class="w-full h-[42px] px-3.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 transition"
+                placeholder="Унесите име и презиме"
+              />
             </div>
 
-            <div class="mt-6 flex justify-end space-x-3">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Имејл адреса *</label>
+              <input
+                v-model="form.email"
+                type="email"
+                required
+                class="w-full h-[42px] px-3.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 transition"
+                placeholder="primer@email.com"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">
+                Лозинка {{ modalMode === 'edit' ? '(оставите празно да не мењате)' : '*' }}
+              </label>
+              <input
+                v-model="form.password"
+                type="password"
+                :required="modalMode === 'add'"
+                class="w-full h-[42px] px-3.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 transition"
+                placeholder="••••••••"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Улога *</label>
+              <select
+                v-model="form.role"
+                required
+                class="w-full h-[42px] px-3.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 transition"
+              >
+                <option value="">Изаберите улогу</option>
+                <option value="admin">Администратор</option>
+                <option value="user">Корисник</option>
+              </select>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
               <button
+                type="button"
                 @click="closeModal"
-                class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition duration-200"
+                class="px-5 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
               >
                 Откажи
               </button>
               <button
-                @click="saveKorisnik"
-                class="px-4 py-2 bg-blue-800 text-white rounded-lg hover:bg-blue-900 transition duration-200"
+                type="submit"
+                :disabled="saving"
+                class="px-5 py-2 bg-blue-800 text-white rounded-lg text-sm font-medium hover:bg-blue-900 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {{ modalMode === 'add' ? 'Додај' : 'Сачувај' }}
+                {{ saving ? 'Чување...' : (modalMode === 'add' ? 'Додај' : 'Сачувај') }}
               </button>
             </div>
-          </div>
+          </form>
         </div>
       </div>
     </teleport>
 
     <!-- Delete Confirmation Modal -->
     <teleport to="body">
-      <div v-if="showDeleteModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+      <div v-if="showDeleteModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
           <div class="p-6">
-            <h3 class="text-xl font-bold text-gray-900 mb-4">Потврда брисања</h3>
-            <p class="text-gray-600 mb-6">
+            <div class="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full mb-4">
+              <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 text-center mb-2">Потврда брисања</h3>
+            <p class="text-sm text-slate-600 text-center mb-6">
               Да ли сте сигурни да желите да обришете корисника <strong>{{ korisnikToDelete?.name }}</strong>?
               Ова акција се не може поништити.
             </p>
-            <div class="flex justify-end space-x-3">
+            <div class="flex gap-3">
               <button
                 @click="showDeleteModal = false"
-                class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition duration-200"
+                class="flex-1 px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
               >
                 Откажи
               </button>
               <button
                 @click="deleteKorisnik"
-                class="px-4 py-2 bg-gradient-to-r from-red-600 to-pink-600 text-white rounded-lg hover:from-red-700 hover:to-pink-700 transition duration-200"
+                class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition"
               >
                 Обриши
               </button>
@@ -247,12 +288,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
 import { useAuthStore } from '../stores/auth';
+import { useToastStore } from '@/stores/toast';
 import axios from 'axios';
 
 const authStore = useAuthStore();
+const toastStore = useToastStore();
 const currentUser = computed(() => authStore.user);
+
+const loading = ref(false);
+const saving = ref(false);
 
 const korisnici = ref({
   data: [],
@@ -280,7 +326,10 @@ const form = ref({
 const showDeleteModal = ref(false);
 const korisnikToDelete = ref(null);
 
-const fetchКорисници = async (page = 1) => {
+let fetchSeq = 0;
+const fetchKorisnici = async (page = 1) => {
+  const reqId = ++fetchSeq;
+  loading.value = true;
   try {
     const params = {
       page,
@@ -288,11 +337,17 @@ const fetchКорисници = async (page = 1) => {
       role: filters.value.role || undefined
     };
     const response = await axios.get('/korisnici', { params });
+    if (reqId !== fetchSeq) return;
     korisnici.value = response.data;
   } catch (error) {
+    if (reqId !== fetchSeq) return;
     console.error('Error fetching korisnici:', error);
-    if (error.response?.status === 403) {
-      alert('Nemate pristup ovoj stranici. Potrebne su admin privilegije.');
+    if (error.response?.status !== 403) {
+      toastStore.error('Грешка при учитавању корисника.');
+    }
+  } finally {
+    if (reqId === fetchSeq) {
+      loading.value = false;
     }
   }
 };
@@ -302,7 +357,7 @@ const resetFilters = () => {
     search: '',
     role: ''
   };
-  fetchКорисници(1);
+  fetchKorisnici(1);
 };
 
 const openModal = (mode, korisnik = null) => {
@@ -336,22 +391,28 @@ const resetForm = () => {
 };
 
 const saveKorisnik = async () => {
+  if (saving.value) return;
+  saving.value = true;
   try {
-    if (modalMode.value === 'add') {
+    const isAdd = modalMode.value === 'add';
+    if (isAdd) {
       await axios.post('/korisnici', form.value);
     } else {
       await axios.put(`/korisnici/${form.value.id}`, form.value);
     }
     closeModal();
-    fetchКорисници(korisnici.value.current_page);
+    await fetchKorisnici(isAdd ? 1 : korisnici.value.current_page);
+    toastStore.success(isAdd ? 'Корисник успешно додат!' : 'Корисник успешно измењен!');
   } catch (error) {
     console.error('Error saving korisnik:', error);
     if (error.response?.data?.errors) {
       const errors = Object.values(error.response.data.errors).flat();
-      alert(errors.join('\n'));
+      toastStore.error(errors.join(' '));
     } else {
-      alert('Greška pri čuvanju korisnika.');
+      toastStore.error(error.response?.data?.message || 'Грешка при чувању корисника.');
     }
+  } finally {
+    saving.value = false;
   }
 };
 
@@ -365,14 +426,13 @@ const deleteKorisnik = async () => {
     await axios.delete(`/korisnici/${korisnikToDelete.value.id}`);
     showDeleteModal.value = false;
     korisnikToDelete.value = null;
-    fetchКорисници(korisnici.value.current_page);
+    await fetchKorisnici(korisnici.value.current_page);
+    toastStore.success('Корисник успешно обрисан!');
   } catch (error) {
     console.error('Error deleting korisnik:', error);
-    if (error.response?.data?.message) {
-      alert(error.response.data.message);
-    } else {
-      alert('Greška pri brisanju korisnika.');
-    }
+    showDeleteModal.value = false;
+    korisnikToDelete.value = null;
+    toastStore.error(error.response?.data?.message || 'Грешка при брисању корисника.');
   }
 };
 
@@ -381,19 +441,30 @@ const formatDate = (date) => {
   return new Date(date).toLocaleDateString('sr-RS');
 };
 
-const visiblePages = computed(() => {
-  const pages = [];
-  const current = korisnici.value.current_page;
-  const last = korisnici.value.last_page;
-
-  for (let i = Math.max(1, current - 2); i <= Math.min(last, current + 2); i++) {
-    pages.push(i);
-  }
-
-  return pages;
+let searchTimer = null;
+watch(() => filters.value.search, () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    fetchKorisnici(1);
+  }, 350);
 });
 
+const handleKeydown = (e) => {
+  if (e.key !== 'Escape') return;
+  if (showDeleteModal.value) {
+    showDeleteModal.value = false;
+  } else if (showModal.value) {
+    closeModal();
+  }
+};
+
 onMounted(() => {
-  fetchКорисници();
+  fetchKorisnici();
+  window.addEventListener('keydown', handleKeydown);
+});
+
+onUnmounted(() => {
+  clearTimeout(searchTimer);
+  window.removeEventListener('keydown', handleKeydown);
 });
 </script>

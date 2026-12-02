@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { useToastStore } from '@/stores/toast';
 
 const routes = [
   {
@@ -76,9 +77,14 @@ const routes = [
       {
         path: 'korisnici',
         name: 'Korisnici',
-        component: () => import('@/views/Korisnici.vue')
+        component: () => import('@/views/Korisnici.vue'),
+        meta: { requiresAdmin: true }
       }
     ]
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/'
   }
 ];
 
@@ -98,6 +104,10 @@ router.beforeEach(async (to, from, next) => {
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next('/login');
   } else if (to.meta.requiresGuest && authStore.isAuthenticated) {
+    next('/');
+  } else if (to.meta.requiresAdmin && authStore.user?.role !== 'admin') {
+    const toastStore = useToastStore();
+    toastStore.error('Немате приступ овој страници. Потребне су администраторске привилегије.');
     next('/');
   } else {
     next();

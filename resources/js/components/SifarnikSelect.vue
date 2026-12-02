@@ -52,18 +52,20 @@ const positionDropdown = (dropdownList, component, { width, top, left }) => {
 
 <style scoped>
 :deep(.vs__dropdown-toggle) {
+  min-height: 42px;
   border: 1px solid #d1d5db;
   border-radius: 0.5rem;
-  padding: 0.5rem 1rem;
+  padding: 4px 10px;
+  background-color: #ffffff;
 }
 
 :deep(.vs__dropdown-toggle:hover) {
-  border-color: #9333ea;
+  border-color: #94a3b8;
 }
 
 :deep(.vs__dropdown-toggle:focus-within) {
-  border-color: transparent;
-  box-shadow: 0 0 0 2px #9333ea40;
+  border-color: #1e40af;
+  box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.2);
 }
 
 /* Izabrana vrednost ostaje u jednom redu, visak se skracuje sa "..." */

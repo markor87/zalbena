@@ -50,7 +50,12 @@ window.axios.interceptors.response.use(
                 case 403:
                     // Forbidden
                     console.warn('Забрањен приступ - корисник нема дозволу');
-                    alert('Немате дозволу за извршавање ове акције.');
+                    window.dispatchEvent(new CustomEvent('app:toast', {
+                        detail: {
+                            message: 'Немате дозволу за извршавање ове акције.',
+                            type: 'error'
+                        }
+                    }));
                     break;
             }
         } else if (error.request) {
