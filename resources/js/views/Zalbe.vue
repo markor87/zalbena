@@ -303,8 +303,8 @@
     <!-- Modal for Create/Edit -->
     <teleport to="body">
       <div v-if="showModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
-        <div ref="modalScrollRef" class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
-          <div class="px-6 py-4 border-b border-slate-200 sticky top-0 bg-white/95 backdrop-blur z-10 flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 flex-shrink-0 bg-white flex flex-wrap items-center justify-between gap-3">
             <h3 class="text-xl font-bold text-slate-800">
               {{ modalMode === 'create' ? 'Додај нову жалбу' : 'Измени жалбу' }}
             </h3>
@@ -345,9 +345,10 @@
             </div>
           </div>
 
-          <form @submit.prevent="submitForm" class="p-6 space-y-6">
+          <form @submit.prevent="submitForm" class="flex-1 min-h-0 flex flex-col">
+            <div ref="modalScrollRef" class="flex-1 overflow-y-auto p-6 space-y-6">
             <!-- SEKCIJA 1: Основни подаци жалбе -->
-            <div id="zalba-sekcija-1" class="bg-slate-50/80 rounded-xl p-6 border border-slate-200 border-l-4 border-l-blue-800 scroll-mt-20">
+            <div id="zalba-sekcija-1" class="bg-slate-50/80 rounded-xl p-6 border border-slate-200 border-l-4 border-l-blue-800 scroll-mt-4">
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-2">Подносилац жалбе *</label>
@@ -451,6 +452,19 @@
                     input-class-name="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-transparent"
                   />
                 </div>
+
+                <div v-if="modalMode === 'edit'">
+                  <label class="block text-sm font-medium text-gray-700 mb-2" title="Аутоматски се рачуна (+1 месец од датума пријема)">Датум истицања доношење</label>
+                  <VueDatePicker
+                    v-model="form.datum_isticanja_donosenje"
+                    format="dd.MM.yyyy"
+                    :enable-time-picker="false"
+                    text-input
+                    auto-apply
+                    :disabled="true"
+                    input-class-name="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-transparent bg-gray-100"
+                  />
+                </div>
               </div>
 
               <div class="mt-4">
@@ -466,7 +480,7 @@
             <!-- EDIT MODE ONLY SECTIONS -->
             <template v-if="modalMode === 'edit'">
               <!-- SEKCIJA 2: Komisija i upravni sud -->
-              <div id="zalba-sekcija-2" class="bg-slate-50/80 rounded-xl p-6 border border-slate-200 border-l-4 border-l-slate-500 scroll-mt-20">
+              <div id="zalba-sekcija-2" class="bg-slate-50/80 rounded-xl p-6 border border-slate-200 border-l-4 border-l-slate-500 scroll-mt-4">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Датум предаје комисији</label>
@@ -575,27 +589,11 @@
                       class="vue-select-custom"
                     />
                   </div>
-
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
-                      Датум истицања доношење
-                      <span class="text-xs font-normal text-slate-400 ml-1">(аутоматски +1 мес.)</span>
-                    </label>
-                    <VueDatePicker
-                      v-model="form.datum_isticanja_donosenje"
-                      format="dd.MM.yyyy"
-                      :enable-time-picker="false"
-                      text-input
-                      auto-apply
-                      :disabled="true"
-                      input-class-name="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-transparent bg-gray-100"
-                    />
-                  </div>
                 </div>
               </div>
 
               <!-- SEKCIJA 3: Tužba upućena Upravnom sudu Srbije -->
-              <div id="zalba-sekcija-3" class="bg-slate-50/80 rounded-xl p-6 border border-slate-200 border-l-4 border-l-sky-700 scroll-mt-20">
+              <div id="zalba-sekcija-3" class="bg-slate-50/80 rounded-xl p-6 border border-slate-200 border-l-4 border-l-sky-700 scroll-mt-4">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Датум пријема тужбе од УС</label>
@@ -711,19 +709,20 @@
                 </div>
               </div>
             </template>
+            </div>
 
-            <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200 sticky bottom-0 bg-white p-6">
+            <div class="flex-shrink-0 flex justify-end gap-3 px-6 py-4 border-t border-slate-200 bg-white">
               <button
                 type="button"
                 @click="closeModal"
-                class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                class="px-5 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
               >
                 Откажи
               </button>
               <button
                 type="submit"
                 :disabled="saving"
-                class="px-6 py-2 bg-blue-800 text-white rounded-lg hover:bg-blue-900 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="px-5 py-2 bg-blue-800 text-white rounded-lg text-sm font-medium hover:bg-blue-900 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {{ saving ? 'Чување...' : (modalMode === 'create' ? 'Додај' : 'Сачувај') }}
               </button>
@@ -934,18 +933,18 @@
 
     <!-- Details Modal -->
     <teleport to="body">
-      <div v-if="showDetailsModal && selectedZalba" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto">
-          <div class="p-6 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
-            <h3 class="text-2xl font-bold text-gray-800">Детаљи жалбе</h3>
-            <button @click="closeDetailsModal" class="text-gray-500 hover:text-gray-700 transition">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div v-if="showDetailsModal && selectedZalba" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 flex-shrink-0 flex justify-between items-center bg-white">
+            <h3 class="text-xl font-bold text-slate-800">Детаљи жалбе</h3>
+            <button @click="closeDetailsModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="Затвори">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
 
-          <div class="p-6 space-y-6">
+          <div class="flex-1 overflow-y-auto p-6 space-y-6">
             <!-- SEKCIJA 1: Основни подаци жалбе -->
             <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
 <!--              <h4 class="text-lg font-semibold text-gray-800 mb-4">Основни подаци жалбе</h4>-->
@@ -989,6 +988,10 @@
                 <div>
                   <label class="block text-sm font-medium text-gray-500 mb-1">Датум пријема допуне</label>
                   <p class="text-gray-900">{{ formatDate(selectedZalba.datum_prijema_dopune) }}</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-500 mb-1">Датум истицања доношење</label>
+                  <p class="text-gray-900">{{ formatDate(selectedZalba.datum_isticanja_donosenje) }}</p>
                 </div>
               </div>
 
@@ -1089,7 +1092,7 @@
             </div>
           </div>
 
-          <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3 sticky bottom-0 bg-white">
+          <div class="px-6 py-4 border-t border-slate-200 flex-shrink-0 flex items-center justify-end gap-3 bg-white">
             <button
               @click="editFromDetails"
               class="px-5 py-2 bg-blue-800 text-white rounded-lg text-sm font-medium hover:bg-blue-900 transition"
