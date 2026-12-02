@@ -1,6 +1,14 @@
 import { defineStore } from 'pinia';
 import axios from 'axios';
 
+const syncCsrfMeta = (token) => {
+  if (!token) return;
+  const meta = document.head.querySelector('meta[name="csrf-token"]');
+  if (meta) {
+    meta.setAttribute('content', token);
+  }
+};
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null,
@@ -17,6 +25,7 @@ export const useAuthStore = defineStore('auth', {
       try {
         const response = await axios.post('/login', credentials);
         this.user = response.data.user;
+        syncCsrfMeta(response.data.csrf_token);
         return response.data;
       } catch (error) {
         throw error;
@@ -25,7 +34,8 @@ export const useAuthStore = defineStore('auth', {
 
     async logout() {
       try {
-        await axios.post('/logout');
+        const response = await axios.post('/logout');
+        syncCsrfMeta(response.data?.csrf_token);
       } catch (error) {
         console.error('Logout error:', error);
       } finally {

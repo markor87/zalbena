@@ -23,6 +23,7 @@ class PodnosiocZalbeController extends Controller
                 $q->where('ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('jmbg_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhere('institucija_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhereRaw("CONCAT(ime_podnosioca_zalbe, ' ', prezime_podnosioca_zalbe) LIKE ?", ["%{$search}%"]);
             });
         }
@@ -132,6 +133,7 @@ class PodnosiocZalbeController extends Controller
                 $q->where('ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('jmbg_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhere('institucija_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhereRaw("CONCAT(ime_podnosioca_zalbe, ' ', prezime_podnosioca_zalbe) LIKE ?", ["%{$search}%"]);
             });
         }

@@ -196,6 +196,12 @@ class ZalbaController extends Controller
      */
     public function store(Request $request)
     {
+        foreach (['clanovi_komisije1', 'clanovi_komisije2'] as $field) {
+            if ($request->filled($field) && is_numeric($request->input($field))) {
+                $request->merge([$field => (string) $request->input($field)]);
+            }
+        }
+
         $validated = $request->validate([
             'prijemni_broj' => 'required|string|max:255',
             'datum_prijema_zalbe' => 'required|date',
@@ -255,6 +261,12 @@ class ZalbaController extends Controller
     public function update(Request $request, string $id)
     {
         $zalba = Zalba::findOrFail($id);
+
+        foreach (['clanovi_komisije1', 'clanovi_komisije2'] as $field) {
+            if ($request->filled($field) && is_numeric($request->input($field))) {
+                $request->merge([$field => (string) $request->input($field)]);
+            }
+        }
 
         $validated = $request->validate([
             'prijemni_broj' => 'sometimes|required|string|max:255',

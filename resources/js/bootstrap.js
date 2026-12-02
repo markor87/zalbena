@@ -5,17 +5,25 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 const baseURL = import.meta.env.DEV ? '/api' : '/zalbena/api';
 window.axios.defaults.baseURL = baseURL;
 window.axios.defaults.withCredentials = true;
+window.axios.defaults.withXSRFToken = true;
 
-const basePath = import.meta.env.VITE_API_BASE_URL || '';
+const basePath = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? '' : '/zalbena');
 let isRedirecting = false;
 
-// Get CSRF token from meta tag and set it in axios headers
-const token = document.head.querySelector('meta[name="csrf-token"]');
-if (token) {
-    window.axios.defaults.headers.common['X-CSRF-TOKEN'] = token.content;
-} else {
-    console.error('CSRF token не пронађен у meta тагу');
-}
+// Prefer Axios's live XSRF-TOKEN cookie (automatically refreshed by Laravel after login/session regeneration).
+// Only fall back to the meta csrf-token when no XSRF-TOKEN cookie is present.
+window.axios.interceptors.request.use(config => {
+    const hasXsrfCookie = document.cookie.split('; ').some(c => c.startsWith('XSRF-TOKEN='));
+    if (!hasXsrfCookie) {
+        const token = document.head.querySelector('meta[name="csrf-token"]');
+        if (token) {
+            config.headers['X-CSRF-TOKEN'] = token.content;
+        }
+    } else if (config.headers && config.headers['X-CSRF-TOKEN']) {
+        delete config.headers['X-CSRF-TOKEN'];
+    }
+    return config;
+});
 
 // Response interceptor for global error handling
 window.axios.interceptors.response.use(

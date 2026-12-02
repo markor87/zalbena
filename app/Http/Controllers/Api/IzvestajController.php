@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\PodnosiocZalbe;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
@@ -1961,7 +1962,21 @@ class IzvestajController extends Controller
 
         $data = $this->getZalbeExportQuery($request)->get();
 
-        $pdf = Pdf::loadView('pdf.zalbe', compact('data'));
+        $podnosilacImePrezime = null;
+        if ($request->filled('podnosilac_id')) {
+            $podnosilac = PodnosiocZalbe::find($request->podnosilac_id);
+            if ($podnosilac) {
+                $podnosilacImePrezime = trim(($podnosilac->ime_podnosioca_zalbe ?? '') . ' ' . ($podnosilac->prezime_podnosioca_zalbe ?? ''));
+            }
+        } else {
+            $uniquePodnosioci = $data->pluck('podnosilac_id')->filter()->unique();
+            if ($uniquePodnosioci->count() === 1) {
+                $first = $data->first();
+                $podnosilacImePrezime = trim(($first->ime_podnosioca_zalbe ?? '') . ' ' . ($first->prezime_podnosioca_zalbe ?? ''));
+            }
+        }
+
+        $pdf = Pdf::loadView('pdf.zalbe', compact('data', 'podnosilacImePrezime'));
         $pdf->setPaper('a4', 'landscape');
         $pdf->setOptions([
             'isHtml5ParserEnabled' => true,
@@ -2128,11 +2143,15 @@ class IzvestajController extends Controller
             ->leftJoin('podnosioci_zalbi as pz', 'z.podnosioci_zalbe', '=', 'pz.id')
             ->leftJoin('sifarnik_osnov_zalbe as soz', 'z.osnov_zalbe', '=', 'soz.id')
             ->leftJoin('sifarnik_tipovi_resenja as str', 'z.tipovi_resenja', '=', 'str.id')
+            ->leftJoin('sifarnik_tip_presude as stp', 'z.tipovi_presude_us', '=', 'stp.id')
             ->leftJoinSub($minDateSubquery, 'inst_min', function($join) {
                 $join->on('pz.institucija_podnosioca_zalbe', '=', 'inst_min.institucija_podnosioca_zalbe');
             })
             ->select(
                 'z.datum_prijema_zalbe',
+                'pz.id as podnosilac_id',
+                'pz.ime_podnosioca_zalbe',
+                'pz.prezime_podnosioca_zalbe',
                 'pz.institucija_podnosioca_zalbe',
                 'soz.osnov_zalbe',
                 'str.tip_resenja',
@@ -2146,6 +2165,9 @@ class IzvestajController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('z.prijemni_broj', 'LIKE', "%{$search}%")
                   ->orWhere('z.broj_resenja', 'LIKE', "%{$search}%")
+                  ->orWhere('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) LIKE ?", ["%{$search}%"])
                   ->orWhere('pz.institucija_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('z.status_zalbe', 'LIKE', "%{$search}%");
             });

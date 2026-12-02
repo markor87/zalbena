@@ -37,12 +37,26 @@
 </head>
 <body>
     <h1>Извештај: Жалбе</h1>
-    <p style="text-align: center; margin-bottom: 20px;">Датум генерисања: {{ now()->format('d.m.Y H:i') }}</p>
+    <p style="text-align: center; margin-bottom: {{ !empty($podnosilacImePrezime) ? '10px' : '20px' }};">Датум генерисања: {{ now()->format('d.m.Y H:i') }}</p>
+
+    @if(!empty($podnosilacImePrezime))
+        <p style="text-align: center; font-size: 14px; font-weight: bold; margin-bottom: 16px;">
+            Подносилац жалбе: {{ $podnosilacImePrezime }}
+        </p>
+    @endif
+
+    @php
+        $showPodnosilacColumn = empty($podnosilacImePrezime);
+        $colspan = $showPodnosilacColumn ? 6 : 5;
+    @endphp
 
     <table>
         <thead>
             <tr>
                 <th>Датум пријема жалбе</th>
+                @if($showPodnosilacColumn)
+                    <th>Подносилац жалбе</th>
+                @endif
                 <th>Институција</th>
                 <th>Основ жалбе</th>
                 <th>Типови решења</th>
@@ -59,6 +73,9 @@
                 @foreach($items as $index => $item)
                 <tr>
                     <td>{{ $item->datum_prijema_zalbe ? date('d.m.Y', strtotime($item->datum_prijema_zalbe)) : '-' }}</td>
+                    @if($showPodnosilacColumn)
+                        <td>{{ trim(($item->ime_podnosioca_zalbe ?? '') . ' ' . ($item->prezime_podnosioca_zalbe ?? '')) ?: '-' }}</td>
+                    @endif
                     <td>
                         @if($index === 0)
                             {{ $institucija ?? '-' }}
@@ -72,7 +89,7 @@
 
                 {{-- Total row for this institution --}}
                 <tr class="total-row">
-                    <td colspan="5">Укупно: {{ count($items) }}</td>
+                    <td colspan="{{ $colspan }}">Укупно: {{ count($items) }}</td>
                 </tr>
             @endforeach
         </tbody>

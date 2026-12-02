@@ -264,11 +264,22 @@
                   <v-select
                     v-model="form.podnosioci_zalbe"
                     :options="podnosioci"
-                    :get-option-label="p => `${p.ime_podnosioca_zalbe} ${p.prezime_podnosioca_zalbe}`"
+                    :get-option-label="getPodnosilacLabel"
                     @search="searchPodnosioci"
                     placeholder="Изаберите подносиоца"
                     class="vue-select-custom"
-                  />
+                  >
+                    <template #option="option">
+                      <div class="py-0.5">
+                        <div class="font-medium text-gray-900">
+                          {{ option.ime_podnosioca_zalbe }} {{ option.prezime_podnosioca_zalbe }}
+                        </div>
+                        <div v-if="option.institucija_podnosioca_zalbe" class="text-xs text-gray-500 whitespace-normal">
+                          {{ option.institucija_podnosioca_zalbe }}
+                        </div>
+                      </div>
+                    </template>
+                  </v-select>
                 </div>
 
                 <div>
@@ -620,9 +631,10 @@
               </button>
               <button
                 type="submit"
-                class="px-6 py-2 bg-blue-800 text-white rounded-lg hover:bg-blue-900"
+                :disabled="saving"
+                class="px-6 py-2 bg-blue-800 text-white rounded-lg hover:bg-blue-900 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {{ modalMode === 'create' ? 'Додај' : 'Сачувај' }}
+                {{ saving ? 'Чување...' : (modalMode === 'create' ? 'Додај' : 'Сачувај') }}
               </button>
             </div>
           </form>
@@ -1072,7 +1084,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axios from 'axios';
 import vSelect from 'vue-select';
@@ -1087,6 +1099,8 @@ const zalbe = ref([]);
 const searchQuery = ref('');
 const showModal = ref(false);
 const modalMode = ref('create');
+const saving = ref(false);
+const isLoadingForm = ref(false);
 const showAdvancedSearch = ref(false);
 const advancedFilters = ref([]);
 const activeAdvancedFilters = ref([]);
@@ -1217,12 +1231,21 @@ const getTipoviPresudeUsName = (id) => {
   return tipPresude ? tipPresude.tip_presude : '-';
 };
 
+const getPodnosilacLabel = (p) => {
+  if (!p || typeof p !== 'object') return String(p || '');
+  const fullName = `${p.ime_podnosioca_zalbe || ''} ${p.prezime_podnosioca_zalbe || ''}`.trim();
+  return p.institucija_podnosioca_zalbe
+    ? `${fullName} (${p.institucija_podnosioca_zalbe})`
+    : fullName;
+};
+
 const openModal = async (mode, zalba = null) => {
   // Ensure sifarnici are loaded before opening modal
   if (clanoviKomisije.value.length === 0 || tipoviResenja.value.length === 0) {
     await fetchSifarnici();
   }
 
+  isLoadingForm.value = true;
   modalMode.value = mode;
   if (mode === 'edit' && zalba) {
     form.value = { ...zalba };
@@ -1251,7 +1274,7 @@ const openModal = async (mode, zalba = null) => {
       form.value.osnov_zalbe = zalba.osnov_zalbe;
     }
 
-    // Convert komisija fields to INT (they may be stored as TEXT with numeric strings in database)
+    // Convert komisija and sifarnik fields to INT (they may be stored as TEXT with numeric strings in database)
     if (zalba.komisije_zkv) {
       form.value.komisije_zkv = typeof zalba.komisije_zkv === 'string' ? parseInt(zalba.komisije_zkv) : zalba.komisije_zkv;
     }
@@ -1266,6 +1289,9 @@ const openModal = async (mode, zalba = null) => {
     }
     if (zalba.tipovi_resenja) {
       form.value.tipovi_resenja = typeof zalba.tipovi_resenja === 'string' ? parseInt(zalba.tipovi_resenja) : zalba.tipovi_resenja;
+    }
+    if (zalba.tipovi_presude_us) {
+      form.value.tipovi_presude_us = typeof zalba.tipovi_presude_us === 'string' ? parseInt(zalba.tipovi_presude_us) : zalba.tipovi_presude_us;
     }
 
     // Convert all date fields from ISO format to yyyy-MM-dd
@@ -1298,6 +1324,8 @@ const openModal = async (mode, zalba = null) => {
     }
   }
   showModal.value = true;
+  await nextTick();
+  isLoadingForm.value = false;
 };
 
 const copyZalba = (zalba) => {
@@ -1586,9 +1614,9 @@ const formatDateForBackend = (date) => {
 
   let dateObj;
 
-  // If it's dd.MM.yyyy format (display format from VueDatePicker)
-  if (typeof date === 'string' && /^\d{2}\.\d{2}\.\d{4}$/.test(date)) {
-    const [day, month, year] = date.split('.');
+  // If it's d.M.yyyy or dd.MM.yyyy (with optional trailing dot) format from VueDatePicker
+  if (typeof date === 'string' && /^\d{1,2}\.\d{1,2}\.\d{4}\.?$/.test(date.trim())) {
+    const [day, month, year] = date.trim().replace(/\.$/, '').split('.');
     dateObj = new Date(year, month - 1, day);
   }
   // If it's a Date object
@@ -1614,6 +1642,9 @@ const formatDateForBackend = (date) => {
 };
 
 const submitForm = async () => {
+  if (saving.value) return;
+  saving.value = true;
+
   try {
     // Format all date fields to yyyy-MM-dd before sending
     const formData = { ...form.value };
@@ -1621,6 +1652,18 @@ const submitForm = async () => {
     // Extract ID from podnosioci_zalbe if it's an object
     if (typeof formData.podnosioci_zalbe === 'object' && formData.podnosioci_zalbe !== null) {
       formData.podnosioci_zalbe = formData.podnosioci_zalbe.id;
+    }
+
+    // Ensure clanovi_komisije1/2 are strings or null (DB columns are TEXT)
+    if (formData.clanovi_komisije1 !== null && formData.clanovi_komisije1 !== undefined && formData.clanovi_komisije1 !== '') {
+      formData.clanovi_komisije1 = String(formData.clanovi_komisije1);
+    } else {
+      formData.clanovi_komisije1 = null;
+    }
+    if (formData.clanovi_komisije2 !== null && formData.clanovi_komisije2 !== undefined && formData.clanovi_komisije2 !== '') {
+      formData.clanovi_komisije2 = String(formData.clanovi_komisije2);
+    } else {
+      formData.clanovi_komisije2 = null;
     }
 
     const dateFields = [
@@ -1638,31 +1681,31 @@ const submitForm = async () => {
       }
     });
 
-    // Debug logging
-    console.log('Original form data:', form.value);
-    console.log('Formatted form data:', formData);
-
     const isCreate = modalMode.value === 'create';
     if (isCreate) {
       await axios.post('/zalbe', formData);
     } else {
       await axios.put(`/zalbe/${formData.id}`, formData);
     }
-    await fetchZalbe();
+    await fetchZalbe(isCreate ? 1 : currentPage.value);
     closeModal();
-    showToastNotification(isCreate ? 'Žalba uspešno dodata!' : 'Žalba uspešno izmenjena!', 'success');
+    showToastNotification(isCreate ? 'Жалба успешно додата!' : 'Жалба успешно измењена!', 'success');
   } catch (error) {
     console.error('Error saving zalba:', error);
 
-    // Log detailed validation errors
-    if (error.response && error.response.data) {
-      console.error('Backend validation errors:', error.response.data);
-      if (error.response.data.errors) {
-        console.error('Validation details:', error.response.data.errors);
+    let message = 'Грешка приликом чувања података.';
+    if (error.response?.data?.errors) {
+      const firstErrors = Object.values(error.response.data.errors).flat();
+      if (firstErrors.length > 0) {
+        message = firstErrors.join(' ');
       }
+    } else if (error.response?.data?.message) {
+      message = error.response.data.message;
     }
 
-    showToastNotification('Greška prilikom čuvanja podataka.', 'error');
+    showToastNotification(message, 'error');
+  } finally {
+    saving.value = false;
   }
 };
 
@@ -1821,6 +1864,7 @@ watch(() => form.value.podnosioci_zalbe, (newPodnosilac) => {
 
 // Trigger 1 & 2: Auto-calculate datum_isticanja_donosenje when datum_prijema_zalbe changes
 watch(() => form.value.datum_prijema_zalbe, (newDatumPrijema) => {
+  if (isLoadingForm.value) return;
   if (newDatumPrijema) {
     // Parse the date
     const datumPrijema = new Date(newDatumPrijema);
@@ -1840,6 +1884,7 @@ watch(() => form.value.datum_prijema_zalbe, (newDatumPrijema) => {
 
 // Trigger 3: Set status to 'Упућен на допуну' when datum_vracanja_na_dopunu is set
 watch(() => form.value.datum_vracanja_na_dopunu, (newDatumVracanja) => {
+  if (isLoadingForm.value) return;
   if (newDatumVracanja) {
     form.value.status_zalbe = 'Упућен на допуну';
   }
@@ -1848,6 +1893,7 @@ watch(() => form.value.datum_vracanja_na_dopunu, (newDatumVracanja) => {
 // Trigger 4: Set status to 'Решен' when both dates are set
 watch([() => form.value.datum_resavanja_na_zk, () => form.value.datum_ekspedicije_ds_organu],
   ([newDatumResavanja, newDatumEkspedicije]) => {
+    if (isLoadingForm.value) return;
     if (newDatumResavanja && newDatumEkspedicije) {
       form.value.status_zalbe = 'Решен';
     }

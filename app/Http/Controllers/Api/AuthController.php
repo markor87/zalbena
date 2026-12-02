@@ -25,6 +25,7 @@ class AuthController extends Controller
 
             return response()->json([
                 'user' => Auth::user(),
+                'csrf_token' => csrf_token(),
             ]);
         }
 
@@ -40,7 +41,8 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return response()->json([
-            'message' => 'Uspešno ste se odjavili.'
+            'message' => 'Uspešno ste se odjavili.',
+            'csrf_token' => csrf_token(),
         ]);
     }
 
