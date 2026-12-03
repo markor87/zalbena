@@ -287,13 +287,9 @@
                     <span class="field-label">Датум пријема допуне</span>
                     <span class="field-value {{ empty($zalba->datum_prijema_dopune) ? 'field-empty' : '' }}">{{ $fmtDate($zalba->datum_prijema_dopune) }}</span>
                 </td>
-                <td>
+                <td colspan="2">
                     <span class="field-label">Датум истицања доношење</span>
                     <span class="field-value {{ empty($zalba->datum_isticanja_donosenje) ? 'field-empty' : '' }}">{{ $fmtDate($zalba->datum_isticanja_donosenje) }}</span>
-                </td>
-                <td>
-                    <span class="field-label">Датум уноса у систем</span>
-                    <span class="field-value {{ empty($zalba->datum_unosa) ? 'field-empty' : '' }}">{{ $fmtDate($zalba->datum_unosa) }}</span>
                 </td>
             </tr>
             <tr>
