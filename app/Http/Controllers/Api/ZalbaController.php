@@ -26,8 +26,10 @@ class ZalbaController extends Controller
                             $sub->where('prijemni_broj', 'LIKE', "%{$token}%")
                                 ->orWhere('broj_resenja', 'LIKE', "%{$token}%")
                                 ->orWhereHas('podnosilac', function ($pq) use ($token) {
-                                    $pq->where('ime_podnosioca_zalbe', 'LIKE', "%{$token}%")
-                                       ->orWhere('prezime_podnosioca_zalbe', 'LIKE', "%{$token}%");
+                                    $pq->whereRaw("TRIM(COALESCE(ime_podnosioca_zalbe, '')) LIKE ?", ["{$token}%"])
+                                       ->orWhereRaw("TRIM(COALESCE(ime_podnosioca_zalbe, '')) LIKE ?", ["% {$token}%"])
+                                       ->orWhereRaw("TRIM(COALESCE(prezime_podnosioca_zalbe, '')) LIKE ?", ["{$token}%"])
+                                       ->orWhereRaw("TRIM(COALESCE(prezime_podnosioca_zalbe, '')) LIKE ?", ["% {$token}%"]);
                                 });
                         });
                     }

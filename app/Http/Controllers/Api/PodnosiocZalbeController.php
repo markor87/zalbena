@@ -16,14 +16,35 @@ class PodnosiocZalbeController extends Controller
     {
         $query = PodnosiocZalbe::query();
 
-        // Search filter
+        // Search filter (word-prefix match on ime, prezime, jmbg)
         if ($request->filled('search')) {
-            $this->applyPodnosilacSearch($query, (string) $request->search);
+            $this->applyPodnosilacSearch($query, (string) $request->search, false);
         }
 
         // Institution filter
         if ($request->has('institucija') && $request->institucija) {
             $query->where('institucija_podnosioca_zalbe', $request->institucija);
+        }
+
+        // Advanced search filters
+        $advancedFilters = $request->input('advanced_filters');
+        if (is_string($advancedFilters)) {
+            $advancedFilters = json_decode($advancedFilters, true);
+        }
+
+        if (is_array($advancedFilters)) {
+            foreach ($advancedFilters as $filter) {
+                if (! isset($filter['field']) || ! isset($filter['operator'])) {
+                    continue;
+                }
+
+                $this->applyAdvancedFilter(
+                    $query,
+                    (string) $filter['field'],
+                    (string) $filter['operator'],
+                    $filter['value'] ?? null
+                );
+            }
         }
 
         // Sorting
@@ -133,7 +154,7 @@ class PodnosiocZalbeController extends Controller
         $query = PodnosiocZalbe::query();
 
         if ($request->filled('q')) {
-            $this->applyPodnosilacSearch($query, (string) $request->q);
+            $this->applyPodnosilacSearch($query, (string) $request->q, true);
         }
 
         // Return top 50 results for dropdown
@@ -145,23 +166,98 @@ class PodnosiocZalbeController extends Controller
         return response()->json($podnosioci);
     }
 
-    private function applyPodnosilacSearch($query, string $search): void
+    /**
+     * Pretraga po pocetku reci (npr. "Мина" nece vratiti "Јасмина", ali
+     * "Момчило Совиљ" i "Совиљ Момчило" nalaze osobu i pored viska razmaka,
+     * a hvata se i druga rec u dvojnom prezimenu).
+     */
+    private function applyPodnosilacSearch($query, string $search, bool $includeInstitucija = false): void
     {
         $tokens = preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY);
         if (empty($tokens)) {
             return;
         }
 
-        $query->where(function ($q) use ($tokens) {
+        $query->where(function ($q) use ($tokens, $includeInstitucija) {
             foreach ($tokens as $token) {
-                $q->where(function ($sub) use ($token) {
-                    $sub->where('ime_podnosioca_zalbe', 'LIKE', "%{$token}%")
-                        ->orWhere('prezime_podnosioca_zalbe', 'LIKE', "%{$token}%")
-                        ->orWhere('jmbg_podnosioca_zalbe', 'LIKE', "%{$token}%")
-                        ->orWhere('institucija_podnosioca_zalbe', 'LIKE', "%{$token}%");
+                $q->where(function ($sub) use ($token, $includeInstitucija) {
+                    $sub->whereRaw("TRIM(COALESCE(ime_podnosioca_zalbe, '')) LIKE ?", ["{$token}%"])
+                        ->orWhereRaw("TRIM(COALESCE(ime_podnosioca_zalbe, '')) LIKE ?", ["% {$token}%"])
+                        ->orWhereRaw("TRIM(COALESCE(prezime_podnosioca_zalbe, '')) LIKE ?", ["{$token}%"])
+                        ->orWhereRaw("TRIM(COALESCE(prezime_podnosioca_zalbe, '')) LIKE ?", ["% {$token}%"])
+                        ->orWhereRaw("TRIM(COALESCE(jmbg_podnosioca_zalbe, '')) LIKE ?", ["{$token}%"]);
+
+                    if ($includeInstitucija) {
+                        $sub->orWhereRaw("TRIM(COALESCE(institucija_podnosioca_zalbe, '')) LIKE ?", ["{$token}%"])
+                            ->orWhereRaw("TRIM(COALESCE(institucija_podnosioca_zalbe, '')) LIKE ?", ["% {$token}%"]);
+                    }
                 });
             }
         });
+    }
+
+    private function applyAdvancedFilter($query, string $field, string $operator, $value): void
+    {
+        $allowedFields = [
+            'ime_podnosioca_zalbe',
+            'prezime_podnosioca_zalbe',
+            'ime_i_prezime',
+            'jmbg_podnosioca_zalbe',
+            'institucija_podnosioca_zalbe',
+            'napomena',
+        ];
+
+        if (! in_array($field, $allowedFields, true)) {
+            return;
+        }
+
+        $expr = $field === 'ime_i_prezime'
+            ? "CONCAT(TRIM(COALESCE(ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(prezime_podnosioca_zalbe, '')))"
+            : "TRIM(COALESCE({$field}, ''))";
+
+        $normalized = is_string($value) ? preg_replace('/\s+/u', ' ', trim($value)) : $value;
+
+        switch ($operator) {
+            case 'equals':
+                $query->whereRaw("{$expr} = ?", [$normalized]);
+                break;
+
+            case 'not_equals':
+                $query->whereRaw("{$expr} != ?", [$normalized]);
+                break;
+
+            case 'contains':
+                $query->whereRaw("{$expr} LIKE ?", ["%{$normalized}%"]);
+                break;
+
+            case 'starts_with':
+                $query->whereRaw("{$expr} LIKE ?", ["{$normalized}%"]);
+                break;
+
+            case 'ends_with':
+                $query->whereRaw("{$expr} LIKE ?", ["%{$normalized}"]);
+                break;
+
+            case 'is_null':
+                if ($field === 'ime_i_prezime') {
+                    $query->whereRaw("TRIM(COALESCE(ime_podnosioca_zalbe, '')) = '' AND TRIM(COALESCE(prezime_podnosioca_zalbe, '')) = ''");
+                } else {
+                    $query->where(function ($q) use ($field) {
+                        $q->whereNull($field)
+                          ->orWhereRaw("TRIM({$field}) = ''");
+                    });
+                }
+                break;
+
+            case 'is_not_null':
+                if ($field === 'ime_i_prezime') {
+                    $query->whereRaw("(TRIM(COALESCE(ime_podnosioca_zalbe, '')) != '' OR TRIM(COALESCE(prezime_podnosioca_zalbe, '')) != '')");
+                } else {
+                    $query->whereNotNull($field)
+                          ->whereRaw("TRIM({$field}) != ''");
+                }
+                break;
+        }
     }
 
     /**
