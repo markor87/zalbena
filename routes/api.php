@@ -30,6 +30,7 @@ Route::middleware('auth:web')->group(function () {
     // Zalbe routes
     Route::get('zalbe/export-pdf', [IzvestajController::class, 'exportZalbePdf']);
     Route::get('zalbe/export-excel', [IzvestajController::class, 'exportZalbeExcel']);
+    Route::get('zalbe/{zalba}/dosije-pdf', [ZalbaController::class, 'exportDosijePdf']);
     Route::apiResource('zalbe', ZalbaController::class);
 
     // Sifarnik routes

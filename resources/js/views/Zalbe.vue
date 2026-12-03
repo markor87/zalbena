@@ -139,7 +139,7 @@
         <table class="min-w-full divide-y divide-slate-200">
           <thead class="bg-slate-50">
             <tr>
-              <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Акције</th>
+              <th class="px-3 py-3.5 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider w-16">Акције</th>
               <th
                 @click="toggleSort('prijemni_broj')"
                 class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors select-none"
@@ -152,6 +152,7 @@
                   <span v-else class="text-slate-300 text-[11px]">↕</span>
                 </div>
               </th>
+              <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Напомена</th>
               <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Подносилац жалбе</th>
               <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Институција</th>
               <th
@@ -195,7 +196,7 @@
           </thead>
           <tbody class="bg-white divide-y divide-slate-200">
             <tr v-if="loading && zalbe.length === 0">
-              <td colspan="8" class="px-6 py-12 text-center">
+              <td colspan="9" class="px-6 py-12 text-center">
                 <div class="inline-flex items-center gap-3 text-sm text-slate-500">
                   <div class="animate-spin rounded-full h-5 w-5 border-2 border-blue-800 border-t-transparent"></div>
                   <span>Учитавање жалби...</span>
@@ -203,7 +204,7 @@
               </td>
             </tr>
             <tr v-else-if="!loading && zalbe.length === 0">
-              <td colspan="8" class="px-6 py-12 text-center">
+              <td colspan="9" class="px-6 py-12 text-center">
                 <p class="text-sm font-medium text-slate-700">Нема пронађених жалби</p>
                 <p class="text-xs text-slate-500 mt-1">Покушајте да промените претрагу или уклоните активне филтере.</p>
               </td>
@@ -214,37 +215,26 @@
               class="hover:bg-slate-50/80 transition-colors"
               :class="{ 'opacity-60': loading }"
             >
-              <td class="px-5 py-3.5 whitespace-nowrap text-sm font-medium">
-                <div class="flex items-center gap-2.5">
-                  <button
-                    @click="viewDetails(zalba)"
-                    class="text-blue-700 hover:text-blue-900 transition-colors"
-                  >
-                    Детаљи
-                  </button>
-                  <button
-                    @click="openModal('edit', zalba)"
-                    class="text-slate-700 hover:text-blue-800 transition-colors"
-                  >
-                    Измени
-                  </button>
-                  <button
-                    @click="copyZalba(zalba)"
-                    class="text-emerald-700 hover:text-emerald-900 transition-colors"
-                    title="Копирај жалбу"
-                  >
-                    Копирај
-                  </button>
-                  <button
-                    @click="deleteZalba(zalba.id)"
-                    class="text-red-600 hover:text-red-800 transition-colors"
-                  >
-                    Обриши
-                  </button>
-                </div>
+              <td class="px-3 py-3.5 whitespace-nowrap text-center">
+                <button
+                  type="button"
+                  @click.stop="toggleActionMenu(zalba, $event)"
+                  :aria-expanded="openActionMenuZalba?.id === zalba.id"
+                  aria-haspopup="menu"
+                  title="Акције"
+                  class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+                  :class="{ 'bg-slate-100 text-slate-900': openActionMenuZalba?.id === zalba.id }"
+                >
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                  </svg>
+                </button>
               </td>
               <td class="px-5 py-3.5 whitespace-nowrap">
                 <div class="text-sm font-semibold text-slate-900 tabular-nums">{{ zalba.prijemni_broj }}</div>
+              </td>
+              <td class="px-5 py-3.5 text-sm text-slate-600 max-w-[220px] truncate" :title="zalba.napomena || ''">
+                {{ zalba.napomena || '-' }}
               </td>
               <td class="px-5 py-3.5 whitespace-nowrap text-sm text-slate-700">
                 {{ zalba.podnosilac ? `${zalba.podnosilac.ime_podnosioca_zalbe} ${zalba.podnosilac.prezime_podnosioca_zalbe}` : '-' }}
@@ -299,6 +289,75 @@
         </div>
       </div>
     </div>
+
+    <!-- Action dropdown menu -->
+    <teleport to="body">
+      <div
+        v-if="openActionMenuZalba"
+        :style="actionMenuStyle"
+        @click.stop
+        role="menu"
+        class="fixed w-48 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-50"
+      >
+        <button
+          type="button"
+          role="menuitem"
+          @click="runRowAction('details')"
+          class="w-full px-3.5 py-2 text-left text-sm font-medium text-blue-700 hover:bg-blue-50 flex items-center gap-2.5 transition-colors"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          Детаљи
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          @click="runRowAction('print')"
+          class="w-full px-3.5 py-2 text-left text-sm font-medium text-indigo-700 hover:bg-indigo-50 flex items-center gap-2.5 transition-colors"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Штампај досије
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          @click="runRowAction('edit')"
+          class="w-full px-3.5 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100 flex items-center gap-2.5 transition-colors"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          Измени
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          @click="runRowAction('copy')"
+          class="w-full px-3.5 py-2 text-left text-sm font-medium text-emerald-700 hover:bg-emerald-50 flex items-center gap-2.5 transition-colors"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Копирај
+        </button>
+        <div class="my-1 border-t border-slate-100"></div>
+        <button
+          type="button"
+          role="menuitem"
+          @click="runRowAction('delete')"
+          class="w-full px-3.5 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 flex items-center gap-2.5 transition-colors"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          Обриши
+        </button>
+      </div>
+    </teleport>
 
     <!-- Modal for Create/Edit -->
     <teleport to="body">
@@ -1093,6 +1152,16 @@
           </div>
 
           <div class="px-6 py-4 border-t border-slate-200 flex-shrink-0 flex items-center justify-end gap-3 bg-white">
+            <button
+              type="button"
+              @click="printDosije(selectedZalba)"
+              class="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50 transition inline-flex items-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Штампај досије
+            </button>
             <button
               @click="editFromDetails"
               class="px-5 py-2 bg-blue-800 text-white rounded-lg text-sm font-medium hover:bg-blue-900 transition"
@@ -2080,9 +2149,68 @@ watch([() => form.value.datum_resavanja_na_zk, () => form.value.datum_ekspedicij
   }
 );
 
+const openActionMenuZalba = ref(null);
+const actionMenuStyle = ref({ top: '0px', left: '0px' });
+
+const closeActionMenu = () => {
+  openActionMenuZalba.value = null;
+};
+
+const toggleActionMenu = (zalba, event) => {
+  if (openActionMenuZalba.value?.id === zalba.id) {
+    closeActionMenu();
+    return;
+  }
+
+  const rect = event.currentTarget.getBoundingClientRect();
+  const menuWidth = 192; // w-48
+  const menuHeight = 216;
+  const openUpwards = window.innerHeight - rect.bottom < menuHeight + 12;
+
+  const top = openUpwards
+    ? Math.max(8, rect.top - menuHeight - 6)
+    : rect.bottom + 6;
+  const left = Math.min(
+    Math.max(8, rect.left),
+    window.innerWidth - menuWidth - 8
+  );
+
+  actionMenuStyle.value = {
+    top: `${top}px`,
+    left: `${left}px`,
+  };
+  openActionMenuZalba.value = zalba;
+};
+
+const printDosije = (zalba) => {
+  if (!zalba?.id) return;
+  const url = `${import.meta.env.VITE_API_BASE_URL || ''}/api/zalbe/${zalba.id}/dosije-pdf`;
+  window.open(url, '_blank');
+};
+
+const runRowAction = (action) => {
+  const zalba = openActionMenuZalba.value;
+  closeActionMenu();
+  if (!zalba) return;
+
+  if (action === 'details') {
+    viewDetails(zalba);
+  } else if (action === 'print') {
+    printDosije(zalba);
+  } else if (action === 'edit') {
+    openModal('edit', zalba);
+  } else if (action === 'copy') {
+    copyZalba(zalba);
+  } else if (action === 'delete') {
+    deleteZalba(zalba.id);
+  }
+};
+
 const handleKeydown = (e) => {
   if (e.key !== 'Escape') return;
-  if (showDeleteConfirm.value) {
+  if (openActionMenuZalba.value) {
+    closeActionMenu();
+  } else if (showDeleteConfirm.value) {
     cancelDelete();
   } else if (showDetailsModal.value) {
     closeDetailsModal();
@@ -2097,11 +2225,17 @@ onMounted(() => {
   fetchZalbe();
   fetchSifarnici();
   window.addEventListener('keydown', handleKeydown);
+  window.addEventListener('click', closeActionMenu);
+  window.addEventListener('scroll', closeActionMenu, true);
+  window.addEventListener('resize', closeActionMenu);
 });
 
 onUnmounted(() => {
   clearTimeout(searchDebounceTimer);
   window.removeEventListener('keydown', handleKeydown);
+  window.removeEventListener('click', closeActionMenu);
+  window.removeEventListener('scroll', closeActionMenu, true);
+  window.removeEventListener('resize', closeActionMenu);
 });
 </script>
 

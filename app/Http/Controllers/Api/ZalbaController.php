@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Zalba;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -320,6 +321,36 @@ class ZalbaController extends Controller
         $zalba->refresh()->load(['podnosilac', 'tipResenja', 'tipPresude', 'osnovZalbe', 'izvestilac', 'komisijaZkv', 'clanKomisije1', 'clanKomisije2']);
 
         return response()->json($zalba);
+    }
+
+    /**
+     * Generate a single-page A4 PDF dossier for a specific zalba.
+     */
+    public function exportDosijePdf(string $id)
+    {
+        $zalba = Zalba::with([
+            'podnosilac',
+            'tipResenja',
+            'tipPresude',
+            'osnovZalbe',
+            'izvestilac',
+            'komisijaZkv',
+            'clanKomisije1',
+            'clanKomisije2',
+        ])->findOrFail($id);
+
+        $pdf = Pdf::loadView('pdf.zalba-dosije', compact('zalba'));
+        $pdf->setPaper('a4', 'portrait');
+        $pdf->setOptions([
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => false,
+            'dpi' => 96,
+        ]);
+
+        $safeBroj = preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) ($zalba->prijemni_broj ?: $zalba->id));
+        $filename = 'dosije-zalbe-' . trim($safeBroj, '-') . '.pdf';
+
+        return $pdf->stream($filename);
     }
 
     /**
