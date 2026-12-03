@@ -33,8 +33,7 @@
                 v-model="form.email"
                 type="email"
                 required
-                class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-800 focus:border-transparent transition duration-200"
-                placeholder="vas.email@primer.com"
+                class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 transition duration-200"
               />
             </div>
           </div>
@@ -56,7 +55,6 @@
                 :type="showPassword ? 'text' : 'password'"
                 required
                 class="block w-full pl-10 pr-11 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 transition duration-200"
-                placeholder="••••••••"
               />
               <button
                 type="button"
