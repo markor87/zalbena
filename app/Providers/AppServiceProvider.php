@@ -12,9 +12,11 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Artisan komande koje brisu postojece tabele.
      *
-     * Dozvoljene su isklucivo nad testnom bazom na ovoj masini. Prema bazi na
-     * drugom serveru - a tu su i testni podaci na 10.15.32.77 i produkcija -
-     * odbijaju se bez obzira na to ko ih je pozvao i iz kog okruzenja.
+     * Odbijaju se bez izuzetka - prema svakoj bazi, iz svakog okruzenja i bez
+     * obzira na to ko ih je pozvao. Baza zalbena na 10.15.32.77 je radna baza
+     * nad kojom rade i testovi, pa nema cilja prema kome bi ove komande bile
+     * prihvatljive. Promena seme ide iskljucivo kroz 'migrate', koji dodaje
+     * nove migracije i ne dira postojece tabele.
      */
     private const RAZORNE_KOMANDE = [
         'migrate:fresh',
@@ -22,11 +24,6 @@ class AppServiceProvider extends ServiceProvider
         'migrate:reset',
         'db:wipe',
     ];
-
-    /**
-     * Hostovi koji se smatraju ovom masinom.
-     */
-    private const LOKALNI_HOSTOVI = ['127.0.0.1', 'localhost', '::1', ''];
 
     /**
      * Register any application services.
@@ -61,29 +58,11 @@ class AppServiceProvider extends ServiceProvider
             $host = (string) config("database.connections.{$veza}.host", '');
             $baza = (string) config("database.connections.{$veza}.database", '');
 
-            if ($this->jeLokalnaTestnaBaza($host, $baza)) {
-                return;
-            }
-
             throw new RuntimeException(
-                "Komanda '{$event->command}' brise postojece tabele i dozvoljena je samo ".
-                "nad testnom bazom na ovoj masini. Trenutno je usmerena na host ".
-                "'{$host}' i bazu '{$baza}'. Zaustavljeno pre bilo kakve izmene baze."
+                "Komanda '{$event->command}' brise postojece tabele i nije dozvoljena ".
+                "ni nad jednom bazom. Cilj je bio host '{$host}', baza '{$baza}'. ".
+                'Zaustavljeno pre bilo kakve izmene baze. Za novu semu koristi migrate.'
             );
         });
-    }
-
-    /**
-     * Baza je testna samo ako je i na ovoj masini i ako joj ime to kaze.
-     * Oba uslova moraju da vaze: ime '..._test' na udaljenom hostu nije dovoljno.
-     */
-    private function jeLokalnaTestnaBaza(string $host, string $baza): bool
-    {
-        if ($baza === ':memory:') {
-            return true;
-        }
-
-        return in_array($host, self::LOKALNI_HOSTOVI, true)
-            && str_ends_with($baza, '_test');
     }
 }

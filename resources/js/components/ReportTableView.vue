@@ -408,7 +408,15 @@ const operatorLabels = {
 
 const formatDate = (date) => {
   if (!date) return '-';
-  return new Date(date).toLocaleDateString('sr-RS');
+  if (date instanceof Date) {
+    return isNaN(date.getTime()) ? '-' : date.toLocaleDateString('sr-RS');
+  }
+  // Datumske kolone stizu kao YYYY-MM-DD. new Date('2026-11-30') se cita kao
+  // UTC ponoc, pa bi u zoni iza UTC-a prikazala dan ranije. Zato se godina,
+  // mesec i dan vade iz niza i datum se pravi u lokalnoj zoni.
+  const [godina, mesec, dan] = String(date).split('T')[0].split('-').map(Number);
+  if (!godina || !mesec || !dan) return '-';
+  return new Date(godina, mesec - 1, dan).toLocaleDateString('sr-RS');
 };
 
 const getFieldType = (field) => {

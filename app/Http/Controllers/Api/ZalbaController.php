@@ -17,17 +17,22 @@ class ZalbaController extends Controller
         $query = Zalba::with(['podnosilac', 'tipResenja', 'tipPresude', 'osnovZalbe', 'izvestilac', 'komisijaZkv', 'clanKomisije1', 'clanKomisije2']);
 
         // Quick search filter
-        if ($request->has('search') && $request->search) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('prijemni_broj', 'LIKE', "%{$search}%")
-                  ->orWhere('broj_resenja', 'LIKE', "%{$search}%")
-                  ->orWhereHas('podnosilac', function($q) use ($search) {
-                      $q->where('ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
-                        ->orWhere('prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
-                        ->orWhereRaw("CONCAT(ime_podnosioca_zalbe, ' ', prezime_podnosioca_zalbe) LIKE ?", ["%{$search}%"]);
-                  });
-            });
+        if ($request->filled('search')) {
+            $tokens = preg_split('/\s+/u', trim((string) $request->search), -1, PREG_SPLIT_NO_EMPTY);
+            if (!empty($tokens)) {
+                $query->where(function ($q) use ($tokens) {
+                    foreach ($tokens as $token) {
+                        $q->where(function ($sub) use ($token) {
+                            $sub->where('prijemni_broj', 'LIKE', "%{$token}%")
+                                ->orWhere('broj_resenja', 'LIKE', "%{$token}%")
+                                ->orWhereHas('podnosilac', function ($pq) use ($token) {
+                                    $pq->where('ime_podnosioca_zalbe', 'LIKE', "%{$token}%")
+                                       ->orWhere('prezime_podnosioca_zalbe', 'LIKE', "%{$token}%");
+                                });
+                        });
+                    }
+                });
+            }
         }
 
         // Filter by specific podnosilac
@@ -85,43 +90,48 @@ class ZalbaController extends Controller
     {
         // Special handling for podnosioci_zalbe field to search by name
         if ($field === 'podnosioci_zalbe') {
+            $fullNameExpr = "CONCAT(TRIM(COALESCE(ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(prezime_podnosioca_zalbe, '')))";
+            $normalizedValue = is_string($value) ? preg_replace('/\s+/u', ' ', trim($value)) : $value;
+
             switch ($operator) {
                 case 'equals':
-                    $query->whereHas('podnosilac', function($q) use ($value) {
-                        $q->whereRaw("CONCAT(ime_podnosioca_zalbe, ' ', prezime_podnosioca_zalbe) = ?", [$value]);
+                    $query->whereHas('podnosilac', function($q) use ($fullNameExpr, $normalizedValue) {
+                        $q->whereRaw("{$fullNameExpr} = ?", [$normalizedValue]);
                     });
                     break;
 
                 case 'not_equals':
-                    $query->whereHas('podnosilac', function($q) use ($value) {
-                        $q->whereRaw("CONCAT(ime_podnosioca_zalbe, ' ', prezime_podnosioca_zalbe) != ?", [$value]);
+                    $query->whereHas('podnosilac', function($q) use ($fullNameExpr, $normalizedValue) {
+                        $q->whereRaw("{$fullNameExpr} != ?", [$normalizedValue]);
                     });
                     break;
 
                 case 'contains':
-                    $query->whereHas('podnosilac', function($q) use ($value) {
-                        $q->where(function($subQ) use ($value) {
-                            $subQ->where('ime_podnosioca_zalbe', 'LIKE', "%{$value}%")
-                                ->orWhere('prezime_podnosioca_zalbe', 'LIKE', "%{$value}%")
-                                ->orWhereRaw("CONCAT(ime_podnosioca_zalbe, ' ', prezime_podnosioca_zalbe) LIKE ?", ["%{$value}%"]);
-                        });
+                    $tokens = preg_split('/\s+/u', (string) $normalizedValue, -1, PREG_SPLIT_NO_EMPTY);
+                    $query->whereHas('podnosilac', function($q) use ($tokens) {
+                        foreach ($tokens as $token) {
+                            $q->where(function($subQ) use ($token) {
+                                $subQ->where('ime_podnosioca_zalbe', 'LIKE', "%{$token}%")
+                                     ->orWhere('prezime_podnosioca_zalbe', 'LIKE', "%{$token}%");
+                            });
+                        }
                     });
                     break;
 
                 case 'starts_with':
-                    $query->whereHas('podnosilac', function($q) use ($value) {
-                        $q->where(function($subQ) use ($value) {
-                            $subQ->where('ime_podnosioca_zalbe', 'LIKE', "{$value}%")
-                                ->orWhereRaw("CONCAT(ime_podnosioca_zalbe, ' ', prezime_podnosioca_zalbe) LIKE ?", ["{$value}%"]);
+                    $query->whereHas('podnosilac', function($q) use ($fullNameExpr, $normalizedValue) {
+                        $q->where(function($subQ) use ($fullNameExpr, $normalizedValue) {
+                            $subQ->whereRaw("TRIM(COALESCE(ime_podnosioca_zalbe, '')) LIKE ?", ["{$normalizedValue}%"])
+                                ->orWhereRaw("{$fullNameExpr} LIKE ?", ["{$normalizedValue}%"]);
                         });
                     });
                     break;
 
                 case 'ends_with':
-                    $query->whereHas('podnosilac', function($q) use ($value) {
-                        $q->where(function($subQ) use ($value) {
-                            $subQ->where('prezime_podnosioca_zalbe', 'LIKE', "%{$value}")
-                                ->orWhereRaw("CONCAT(ime_podnosioca_zalbe, ' ', prezime_podnosioca_zalbe) LIKE ?", ["%{$value}"]);
+                    $query->whereHas('podnosilac', function($q) use ($fullNameExpr, $normalizedValue) {
+                        $q->where(function($subQ) use ($fullNameExpr, $normalizedValue) {
+                            $subQ->whereRaw("TRIM(COALESCE(prezime_podnosioca_zalbe, '')) LIKE ?", ["%{$normalizedValue}"])
+                                ->orWhereRaw("{$fullNameExpr} LIKE ?", ["%{$normalizedValue}"]);
                         });
                     });
                     break;

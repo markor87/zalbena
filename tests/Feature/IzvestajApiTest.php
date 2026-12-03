@@ -8,7 +8,7 @@ use App\Models\SifarnikTipPresude;
 use App\Models\SifarnikTipResenja;
 use App\Models\User;
 use App\Models\Zalba;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -16,18 +16,26 @@ use Tests\TestCase;
  * Izvestaji su najosetljiviji deo aplikacije - svaki gradi sopstveni upit sa
  * vise leftJoin-ova i filtera. Ovde se proverava da svaki od njih prolazi i da
  * filtri po statusu zaista odvajaju zalbe.
+ *
+ * Testovi rade nad radnom bazom sa desetinama hiljada zalbi, pa se svaki
+ * izvestaj poziva sa pretragom po markeru koji postoji samo u redovima ovog
+ * testa. Bez toga bi izvestaji bez paginacije vracali celu bazu, a tvrdnje o
+ * broju redova ne bi znacile nista.
  */
 class IzvestajApiTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
     private User $user;
+
+    private string $marker;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->user = User::factory()->create(['role' => 'admin']);
+        $this->marker = 'TEST'.bin2hex(random_bytes(5));
 
         SifarnikOsnovZalbe::factory()->create();
         SifarnikTipResenja::factory()->create();
@@ -50,9 +58,11 @@ class IzvestajApiTest extends TestCase
     }
 
     #[DataProvider('sveRuteIzvestaja')]
-    public function test_izvestaj_prolazi_na_praznoj_bazi(string $ruta): void
+    public function test_izvestaj_prolazi_bez_ijednog_pogotka(string $ruta): void
     {
-        $this->actingAs($this->user)->getJson('/api/'.$ruta)->assertOk();
+        $this->actingAs($this->user)
+            ->getJson('/api/'.$ruta.'?search='.$this->marker)
+            ->assertOk();
     }
 
     #[DataProvider('sveRuteIzvestaja')]
@@ -60,16 +70,18 @@ class IzvestajApiTest extends TestCase
     {
         $this->napuniPodatke();
 
-        $this->actingAs($this->user)->getJson('/api/'.$ruta)->assertOk();
+        $this->actingAs($this->user)
+            ->getJson('/api/'.$ruta.'?search='.$this->marker)
+            ->assertOk();
     }
 
     #[DataProvider('sveRuteIzvestaja')]
-    public function test_izvestaj_prolazi_sa_pretragom(string $ruta): void
+    public function test_izvestaj_prolazi_sa_pretragom_po_imenu(string $ruta): void
     {
         $this->napuniPodatke();
 
         $this->actingAs($this->user)
-            ->getJson('/api/'.$ruta.'?search='.urlencode('Милан'))
+            ->getJson('/api/'.$ruta.'?search='.urlencode('Милан'.$this->marker))
             ->assertOk();
     }
 
@@ -78,7 +90,7 @@ class IzvestajApiTest extends TestCase
         $this->napuniPodatke();
 
         $rezultat = $this->actingAs($this->user)
-            ->getJson('/api/izvestaj-neresene-zalbe')
+            ->getJson('/api/izvestaj-neresene-zalbe?search='.$this->marker)
             ->assertOk()
             ->json();
 
@@ -91,7 +103,9 @@ class IzvestajApiTest extends TestCase
 
     public function test_godisnji_izvestaj_filtrira_opseg_datuma_resavanja(): void
     {
-        $podnosilac = PodnosiocZalbe::factory()->create();
+        $podnosilac = PodnosiocZalbe::factory()->create([
+            'institucija_podnosioca_zalbe' => 'Институција'.$this->marker,
+        ]);
 
         foreach (['2024-05-10', '2025-05-10'] as $datum) {
             Zalba::factory()->create([
@@ -108,7 +122,7 @@ class IzvestajApiTest extends TestCase
         ]]);
 
         $response = $this->actingAs($this->user)
-            ->getJson('/api/izvestaj-godisnji?advanced_filters='.urlencode($filteri))
+            ->getJson('/api/izvestaj-godisnji?search='.$this->marker.'&advanced_filters='.urlencode($filteri))
             ->assertOk();
 
         $this->assertSame(1, $response->json('total'));
@@ -120,7 +134,7 @@ class IzvestajApiTest extends TestCase
         $this->napuniPodatke();
 
         $response = $this->actingAs($this->user)
-            ->get('/api/izvestaj-neresene-zalbe/export-pdf')
+            ->get('/api/izvestaj-neresene-zalbe/export-pdf?search='.$this->marker)
             ->assertOk();
 
         $this->assertSame('application/pdf', $response->headers->get('content-type'));
@@ -131,16 +145,20 @@ class IzvestajApiTest extends TestCase
         $this->napuniPodatke();
 
         $this->actingAs($this->user)
-            ->get('/api/izvestaj-neresene-zalbe/export-excel')
+            ->get('/api/izvestaj-neresene-zalbe/export-excel?search='.$this->marker)
             ->assertOk();
     }
 
+    /**
+     * Pet zalbi jednog podnosioca ciji marker nosi i ime i institucija, pa ih
+     * nalazi i pretraga izvestaja koja gleda ime i ona koja gleda instituciju.
+     */
     private function napuniPodatke(): void
     {
         $podnosilac = PodnosiocZalbe::factory()->create([
-            'ime_podnosioca_zalbe' => 'Милан',
-            'prezime_podnosioca_zalbe' => 'Радовановић',
-            'institucija_podnosioca_zalbe' => 'Министарство правде',
+            'ime_podnosioca_zalbe' => 'Милан'.$this->marker,
+            'prezime_podnosioca_zalbe' => 'Радовановић'.$this->marker,
+            'institucija_podnosioca_zalbe' => 'Министарство правде '.$this->marker,
         ]);
 
         Zalba::factory()->count(2)->neresena()->create([

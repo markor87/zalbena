@@ -56,6 +56,8 @@ class IzvestajController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.ime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
                   ->orWhere('z.prijemni_broj', 'LIKE', "%{$search}%")
                   ->orWhere('z.broj_resenja', 'LIKE', "%{$search}%");
             });
@@ -109,6 +111,8 @@ class IzvestajController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.ime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
                   ->orWhere('z.prijemni_broj', 'LIKE', "%{$search}%")
                   ->orWhere('z.broj_resenja', 'LIKE', "%{$search}%");
             });
@@ -189,7 +193,7 @@ class IzvestajController extends Controller
         $query = DB::table('zalbe as z')
             ->join('podnosioci_zalbi as pz', 'z.podnosioci_zalbe', '=', 'pz.id')
             ->select(
-                DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) as ime_i_prezime"),
+                DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) as ime_i_prezime"),
                 'z.datum_prijema_zalbe',
                 'pz.institucija_podnosioca_zalbe',
                 'z.prijemni_broj',
@@ -203,6 +207,8 @@ class IzvestajController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.ime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
                   ->orWhere('z.prijemni_broj', 'LIKE', "%{$search}%")
                   ->orWhere('z.broj_resenja', 'LIKE', "%{$search}%")
                   ->orWhere('z.status_zalbe', 'LIKE', "%{$search}%")
@@ -230,7 +236,7 @@ class IzvestajController extends Controller
 
                 // Map field names to actual database columns
                 $fieldMap = [
-                    'ime_i_prezime' => DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"),
+                    'ime_i_prezime' => DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"),
                     'datum_prijema_zalbe' => 'z.datum_prijema_zalbe',
                     'institucija_podnosioca_zalbe' => 'pz.institucija_podnosioca_zalbe',
                     'prijemni_broj' => 'z.prijemni_broj',
@@ -335,7 +341,7 @@ class IzvestajController extends Controller
         $query = DB::table('zalbe as z')
             ->join('podnosioci_zalbi as pz', 'z.podnosioci_zalbe', '=', 'pz.id')
             ->select(
-                DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) as ime_i_prezime"),
+                DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) as ime_i_prezime"),
                 'z.datum_prijema_zalbe',
                 'pz.institucija_podnosioca_zalbe',
                 'z.prijemni_broj',
@@ -349,6 +355,8 @@ class IzvestajController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.ime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
                   ->orWhere('z.prijemni_broj', 'LIKE', "%{$search}%")
                   ->orWhere('z.broj_resenja', 'LIKE', "%{$search}%")
                   ->orWhere('z.status_zalbe', 'LIKE', "%{$search}%")
@@ -376,7 +384,7 @@ class IzvestajController extends Controller
 
                 // Map field names to actual database columns
                 $fieldMap = [
-                    'ime_i_prezime' => DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"),
+                    'ime_i_prezime' => DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"),
                     'datum_prijema_zalbe' => 'z.datum_prijema_zalbe',
                     'institucija_podnosioca_zalbe' => 'pz.institucija_podnosioca_zalbe',
                     'prijemni_broj' => 'z.prijemni_broj',
@@ -462,7 +470,7 @@ class IzvestajController extends Controller
             ->join('podnosioci_zalbi as pz', 'z.podnosioci_zalbe', '=', 'pz.id')
             ->join('sifarnik_tip_presude as stp', 'z.tipovi_presude_us', '=', 'stp.id')
             ->select(
-                DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) as ime_i_prezime"),
+                DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) as ime_i_prezime"),
                 'pz.institucija_podnosioca_zalbe',
                 'z.prijemni_broj',
                 'z.datum_prijema_zalbe',
@@ -477,6 +485,8 @@ class IzvestajController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.ime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
                   ->orWhere('z.prijemni_broj', 'LIKE', "%{$search}%")
                   ->orWhere('pz.institucija_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('stp.tip_presude', 'LIKE', "%{$search}%");
@@ -503,7 +513,7 @@ class IzvestajController extends Controller
 
                 // Map field names to actual database columns
                 $fieldMap = [
-                    'ime_i_prezime' => DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"),
+                    'ime_i_prezime' => DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"),
                     'institucija_podnosioca_zalbe' => 'pz.institucija_podnosioca_zalbe',
                     'prijemni_broj' => 'z.prijemni_broj',
                     'datum_prijema_zalbe' => 'z.datum_prijema_zalbe',
@@ -609,7 +619,7 @@ class IzvestajController extends Controller
             ->join('podnosioci_zalbi as pz', 'z.podnosioci_zalbe', '=', 'pz.id')
             ->join('sifarnik_tip_presude as stp', 'z.tipovi_presude_us', '=', 'stp.id')
             ->select(
-                DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) as ime_i_prezime"),
+                DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) as ime_i_prezime"),
                 'pz.institucija_podnosioca_zalbe',
                 'z.prijemni_broj',
                 'z.datum_prijema_zalbe',
@@ -624,6 +634,8 @@ class IzvestajController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.ime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
                   ->orWhere('z.prijemni_broj', 'LIKE', "%{$search}%")
                   ->orWhere('pz.institucija_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('stp.tip_presude', 'LIKE', "%{$search}%");
@@ -650,7 +662,7 @@ class IzvestajController extends Controller
 
                 // Map field names to actual database columns
                 $fieldMap = [
-                    'ime_i_prezime' => DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"),
+                    'ime_i_prezime' => DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"),
                     'institucija_podnosioca_zalbe' => 'pz.institucija_podnosioca_zalbe',
                     'prijemni_broj' => 'z.prijemni_broj',
                     'datum_prijema_zalbe' => 'z.datum_prijema_zalbe',
@@ -735,7 +747,7 @@ class IzvestajController extends Controller
         $query = DB::table('zalbe as z')
             ->join('podnosioci_zalbi as pz', 'z.podnosioci_zalbe', '=', 'pz.id')
             ->select(
-                DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) as ime_i_prezime"),
+                DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) as ime_i_prezime"),
                 'pz.institucija_podnosioca_zalbe',
                 'z.prijemni_broj',
                 'z.broj_resenja',
@@ -749,6 +761,8 @@ class IzvestajController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.ime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
                   ->orWhere('z.prijemni_broj', 'LIKE', "%{$search}%")
                   ->orWhere('z.broj_resenja', 'LIKE', "%{$search}%")
                   ->orWhere('pz.institucija_podnosioca_zalbe', 'LIKE', "%{$search}%");
@@ -775,7 +789,7 @@ class IzvestajController extends Controller
 
                 // Map field names to actual database columns
                 $fieldMap = [
-                    'ime_i_prezime' => DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"),
+                    'ime_i_prezime' => DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"),
                     'institucija_podnosioca_zalbe' => 'pz.institucija_podnosioca_zalbe',
                     'prijemni_broj' => 'z.prijemni_broj',
                     'broj_resenja' => 'z.broj_resenja',
@@ -878,7 +892,7 @@ class IzvestajController extends Controller
         $query = DB::table('zalbe as z')
             ->join('podnosioci_zalbi as pz', 'z.podnosioci_zalbe', '=', 'pz.id')
             ->select(
-                DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) as ime_i_prezime"),
+                DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) as ime_i_prezime"),
                 'pz.institucija_podnosioca_zalbe',
                 'z.prijemni_broj',
                 'z.broj_resenja',
@@ -892,6 +906,8 @@ class IzvestajController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.ime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
                   ->orWhere('z.prijemni_broj', 'LIKE', "%{$search}%")
                   ->orWhere('z.broj_resenja', 'LIKE', "%{$search}%")
                   ->orWhere('pz.institucija_podnosioca_zalbe', 'LIKE', "%{$search}%");
@@ -918,7 +934,7 @@ class IzvestajController extends Controller
 
                 // Map field names to actual database columns
                 $fieldMap = [
-                    'ime_i_prezime' => DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"),
+                    'ime_i_prezime' => DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"),
                     'institucija_podnosioca_zalbe' => 'pz.institucija_podnosioca_zalbe',
                     'prijemni_broj' => 'z.prijemni_broj',
                     'broj_resenja' => 'z.broj_resenja',
@@ -996,7 +1012,7 @@ class IzvestajController extends Controller
         $query = DB::table('zalbe as z')
             ->join('podnosioci_zalbi as pz', 'z.podnosioci_zalbe', '=', 'pz.id')
             ->select(
-                DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) as ime_i_prezime"),
+                DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) as ime_i_prezime"),
                 'pz.institucija_podnosioca_zalbe',
                 'z.prijemni_broj',
                 'z.datum_prijema_odluke_us',
@@ -1012,6 +1028,8 @@ class IzvestajController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.ime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
                   ->orWhere('z.prijemni_broj', 'LIKE', "%{$search}%")
                   ->orWhere('z.status_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.institucija_podnosioca_zalbe', 'LIKE', "%{$search}%");
@@ -1038,7 +1056,7 @@ class IzvestajController extends Controller
 
                 // Map field names to actual database columns
                 $fieldMap = [
-                    'ime_i_prezime' => DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"),
+                    'ime_i_prezime' => DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"),
                     'institucija_podnosioca_zalbe' => 'pz.institucija_podnosioca_zalbe',
                     'prijemni_broj' => 'z.prijemni_broj',
                     'datum_prijema_odluke_us' => 'z.datum_prijema_odluke_us',
@@ -1147,7 +1165,7 @@ class IzvestajController extends Controller
         $query = DB::table('zalbe as z')
             ->join('podnosioci_zalbi as pz', 'z.podnosioci_zalbe', '=', 'pz.id')
             ->select(
-                DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) as ime_i_prezime"),
+                DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) as ime_i_prezime"),
                 'pz.institucija_podnosioca_zalbe',
                 'z.prijemni_broj',
                 'z.datum_prijema_odluke_us',
@@ -1163,6 +1181,8 @@ class IzvestajController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.ime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
                   ->orWhere('z.prijemni_broj', 'LIKE', "%{$search}%")
                   ->orWhere('z.status_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.institucija_podnosioca_zalbe', 'LIKE', "%{$search}%");
@@ -1189,7 +1209,7 @@ class IzvestajController extends Controller
 
                 // Map field names to actual database columns
                 $fieldMap = [
-                    'ime_i_prezime' => DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"),
+                    'ime_i_prezime' => DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"),
                     'institucija_podnosioca_zalbe' => 'pz.institucija_podnosioca_zalbe',
                     'prijemni_broj' => 'z.prijemni_broj',
                     'datum_prijema_odluke_us' => 'z.datum_prijema_odluke_us',
@@ -1277,7 +1297,7 @@ class IzvestajController extends Controller
             ->join('podnosioci_zalbi as pz', 'z.podnosioci_zalbe', '=', 'pz.id')
             ->leftJoin('sifarnik_tip_presude as stp', 'z.tipovi_presude_us', '=', 'stp.id')
             ->select(
-                DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) as ime_i_prezime"),
+                DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) as ime_i_prezime"),
                 'pz.institucija_podnosioca_zalbe',
                 'z.prijemni_broj',
                 'z.datum_prijema_odluke_us',
@@ -1292,7 +1312,7 @@ class IzvestajController extends Controller
         if ($request->has('search') && $request->search) {
             $searchTerm = '%' . $request->search . '%';
             $query->where(function ($q) use ($searchTerm) {
-                $q->where(DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"), 'LIKE', $searchTerm)
+                $q->where(DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"), 'LIKE', $searchTerm)
                     ->orWhere('pz.institucija_podnosioca_zalbe', 'LIKE', $searchTerm)
                     ->orWhere('z.prijemni_broj', 'LIKE', $searchTerm)
                     ->orWhere('z.status_zalbe', 'LIKE', $searchTerm)
@@ -1308,7 +1328,7 @@ class IzvestajController extends Controller
 
         if (is_array($advancedFilters) && count($advancedFilters) > 0) {
             $fieldMap = [
-                'ime_i_prezime' => DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"),
+                'ime_i_prezime' => DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"),
                 'institucija_podnosioca_zalbe' => 'pz.institucija_podnosioca_zalbe',
                 'prijemni_broj' => 'z.prijemni_broj',
                 'datum_prijema_odluke_us' => 'z.datum_prijema_odluke_us',
@@ -1413,7 +1433,7 @@ class IzvestajController extends Controller
             ->join('podnosioci_zalbi as pz', 'z.podnosioci_zalbe', '=', 'pz.id')
             ->leftJoin('sifarnik_tip_presude as stp', 'z.tipovi_presude_us', '=', 'stp.id')
             ->select(
-                DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) as ime_i_prezime"),
+                DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) as ime_i_prezime"),
                 'pz.institucija_podnosioca_zalbe',
                 'z.prijemni_broj',
                 'z.datum_prijema_odluke_us',
@@ -1428,7 +1448,7 @@ class IzvestajController extends Controller
         if ($request->has('search') && $request->search) {
             $searchTerm = '%' . $request->search . '%';
             $query->where(function ($q) use ($searchTerm) {
-                $q->where(DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"), 'LIKE', $searchTerm)
+                $q->where(DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"), 'LIKE', $searchTerm)
                     ->orWhere('pz.institucija_podnosioca_zalbe', 'LIKE', $searchTerm)
                     ->orWhere('z.prijemni_broj', 'LIKE', $searchTerm)
                     ->orWhere('z.status_zalbe', 'LIKE', $searchTerm)
@@ -1444,7 +1464,7 @@ class IzvestajController extends Controller
 
         if (is_array($advancedFilters) && count($advancedFilters) > 0) {
             $fieldMap = [
-                'ime_i_prezime' => DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"),
+                'ime_i_prezime' => DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"),
                 'institucija_podnosioca_zalbe' => 'pz.institucija_podnosioca_zalbe',
                 'prijemni_broj' => 'z.prijemni_broj',
                 'datum_prijema_odluke_us' => 'z.datum_prijema_odluke_us',
@@ -2097,7 +2117,7 @@ class IzvestajController extends Controller
         return [
             'prijemni_broj' => 'z.prijemni_broj',
             'broj_resenja' => 'z.broj_resenja',
-            'podnosioci_zalbe' => DB::raw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe)"),
+            'podnosioci_zalbe' => DB::raw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')))"),
             'institucija' => 'z.institucija',
             'datum_prijema_zalbe' => 'z.datum_prijema_zalbe',
             'datum_vracanja_na_dopunu' => 'z.datum_vracanja_na_dopunu',
@@ -2167,7 +2187,7 @@ class IzvestajController extends Controller
                   ->orWhere('z.broj_resenja', 'LIKE', "%{$search}%")
                   ->orWhere('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
-                  ->orWhereRaw("CONCAT(pz.ime_podnosioca_zalbe, ' ', pz.prezime_podnosioca_zalbe) LIKE ?", ["%{$search}%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%{$search}%"])
                   ->orWhere('pz.institucija_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('z.status_zalbe', 'LIKE', "%{$search}%");
             });
@@ -2329,6 +2349,8 @@ class IzvestajController extends Controller
                   ->orWhere('z.broj_resenja', 'LIKE', "%{$search}%")
                   ->orWhere('pz.ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('pz.prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.ime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.prezime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
+                  ->orWhereRaw("CONCAT(TRIM(COALESCE(pz.prezime_podnosioca_zalbe, '')), ' ', TRIM(COALESCE(pz.ime_podnosioca_zalbe, ''))) LIKE ?", ["%" . preg_replace('/\s+/u', ' ', trim($search)) . "%"])
                   ->orWhere('pz.institucija_podnosioca_zalbe', 'LIKE', "%{$search}%")
                   ->orWhere('z.status_zalbe', 'LIKE', "%{$search}%");
             });

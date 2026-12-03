@@ -17,15 +17,8 @@ class PodnosiocZalbeController extends Controller
         $query = PodnosiocZalbe::query();
 
         // Search filter
-        if ($request->has('search') && $request->search) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
-                  ->orWhere('prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
-                  ->orWhere('jmbg_podnosioca_zalbe', 'LIKE', "%{$search}%")
-                  ->orWhere('institucija_podnosioca_zalbe', 'LIKE', "%{$search}%")
-                  ->orWhereRaw("CONCAT(ime_podnosioca_zalbe, ' ', prezime_podnosioca_zalbe) LIKE ?", ["%{$search}%"]);
-            });
+        if ($request->filled('search')) {
+            $this->applyPodnosilacSearch($query, (string) $request->search);
         }
 
         // Institution filter
@@ -86,6 +79,12 @@ class PodnosiocZalbeController extends Controller
             'napomena' => 'nullable|string',
         ]);
 
+        foreach (['ime_podnosioca_zalbe', 'prezime_podnosioca_zalbe', 'jmbg_podnosioca_zalbe', 'institucija_podnosioca_zalbe'] as $field) {
+            if (isset($validated[$field]) && is_string($validated[$field])) {
+                $validated[$field] = trim($validated[$field]);
+            }
+        }
+
         $podnosilac = PodnosiocZalbe::create($validated);
 
         return response()->json($podnosilac, 201);
@@ -115,6 +114,12 @@ class PodnosiocZalbeController extends Controller
             'napomena' => 'nullable|string',
         ]);
 
+        foreach (['ime_podnosioca_zalbe', 'prezime_podnosioca_zalbe', 'jmbg_podnosioca_zalbe', 'institucija_podnosioca_zalbe'] as $field) {
+            if (isset($validated[$field]) && is_string($validated[$field])) {
+                $validated[$field] = trim($validated[$field]);
+            }
+        }
+
         $podnosilac->update($validated);
 
         return response()->json($podnosilac);
@@ -127,15 +132,8 @@ class PodnosiocZalbeController extends Controller
     {
         $query = PodnosiocZalbe::query();
 
-        if ($request->has('q') && $request->q) {
-            $search = $request->q;
-            $query->where(function($q) use ($search) {
-                $q->where('ime_podnosioca_zalbe', 'LIKE', "%{$search}%")
-                  ->orWhere('prezime_podnosioca_zalbe', 'LIKE', "%{$search}%")
-                  ->orWhere('jmbg_podnosioca_zalbe', 'LIKE', "%{$search}%")
-                  ->orWhere('institucija_podnosioca_zalbe', 'LIKE', "%{$search}%")
-                  ->orWhereRaw("CONCAT(ime_podnosioca_zalbe, ' ', prezime_podnosioca_zalbe) LIKE ?", ["%{$search}%"]);
-            });
+        if ($request->filled('q')) {
+            $this->applyPodnosilacSearch($query, (string) $request->q);
         }
 
         // Return top 50 results for dropdown
@@ -145,6 +143,25 @@ class PodnosiocZalbeController extends Controller
                             ->get();
 
         return response()->json($podnosioci);
+    }
+
+    private function applyPodnosilacSearch($query, string $search): void
+    {
+        $tokens = preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY);
+        if (empty($tokens)) {
+            return;
+        }
+
+        $query->where(function ($q) use ($tokens) {
+            foreach ($tokens as $token) {
+                $q->where(function ($sub) use ($token) {
+                    $sub->where('ime_podnosioca_zalbe', 'LIKE', "%{$token}%")
+                        ->orWhere('prezime_podnosioca_zalbe', 'LIKE', "%{$token}%")
+                        ->orWhere('jmbg_podnosioca_zalbe', 'LIKE', "%{$token}%")
+                        ->orWhere('institucija_podnosioca_zalbe', 'LIKE', "%{$token}%");
+                });
+            }
+        });
     }
 
     /**
