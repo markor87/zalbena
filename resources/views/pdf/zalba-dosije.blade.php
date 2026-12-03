@@ -78,11 +78,6 @@
             border-color: #2563eb;
             color: #1e40af;
         }
-        .print-meta {
-            font-size: 9px;
-            color: #334155;
-            margin-top: 6px;
-        }
         .section {
             margin-bottom: 13px;
             page-break-inside: avoid;
@@ -231,7 +226,6 @@
                 @if($statusText !== '')
                     <span class="{{ $statusClass }}">{{ $statusText }}</span>
                 @endif
-                <div class="print-meta">Датум штампе: {{ now()->format('d.m.Y. H:i') }}</div>
             </td>
         </tr>
     </table>
