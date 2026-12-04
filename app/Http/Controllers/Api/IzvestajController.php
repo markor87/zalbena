@@ -2169,10 +2169,12 @@ class IzvestajController extends Controller
             })
             ->select(
                 'z.datum_prijema_zalbe',
+                'z.prijemni_broj',
                 'pz.id as podnosilac_id',
                 'pz.ime_podnosioca_zalbe',
                 'pz.prezime_podnosioca_zalbe',
                 'pz.institucija_podnosioca_zalbe',
+                'z.broj_resenja',
                 'soz.osnov_zalbe',
                 'str.tip_resenja',
                 'z.status_zalbe',

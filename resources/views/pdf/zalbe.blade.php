@@ -47,17 +47,20 @@
 
     @php
         $showPodnosilacColumn = empty($podnosilacImePrezime);
-        $colspan = $showPodnosilacColumn ? 6 : 5;
+        // 8 kolona kada se prikazuje i podnosilac, inace 7
+        $colspan = $showPodnosilacColumn ? 8 : 7;
     @endphp
 
     <table>
         <thead>
             <tr>
                 <th>Датум пријема жалбе</th>
+                <th>Пријемни број</th>
                 @if($showPodnosilacColumn)
                     <th>Подносилац жалбе</th>
                 @endif
                 <th>Институција</th>
+                <th>Број решења</th>
                 <th>Основ жалбе</th>
                 <th>Типови решења</th>
                 <th>Статус жалбе</th>
@@ -73,6 +76,7 @@
                 @foreach($items as $index => $item)
                 <tr>
                     <td>{{ $item->datum_prijema_zalbe ? date('d.m.Y', strtotime($item->datum_prijema_zalbe)) : '-' }}</td>
+                    <td>{{ $item->prijemni_broj ?: '-' }}</td>
                     @if($showPodnosilacColumn)
                         <td>{{ trim(($item->ime_podnosioca_zalbe ?? '') . ' ' . ($item->prezime_podnosioca_zalbe ?? '')) ?: '-' }}</td>
                     @endif
@@ -81,6 +85,7 @@
                             {{ $institucija ?? '-' }}
                         @endif
                     </td>
+                    <td>{{ $item->broj_resenja ?: '-' }}</td>
                     <td>{{ $item->osnov_zalbe ?? '-' }}</td>
                     <td>{{ $item->tip_resenja ?? '-' }}</td>
                     <td>{{ $item->status_zalbe ?? '-' }}</td>
