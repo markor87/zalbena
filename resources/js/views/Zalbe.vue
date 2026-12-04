@@ -1465,20 +1465,31 @@ const openModal = async (mode, zalba = null) => {
   isLoadingForm.value = false;
 };
 
+// Polja sekcije "Основни подаци жалбе" - jedino se ona prenose na kopiju.
+// Podnosilac i osnov zalbe se vade posebno (stizu kao relacija ili kao id),
+// a datum isticanja donosenje se sam preracuna iz datuma prijema.
+const POLJA_OSNOVNIH_PODATAKA = [
+  'prijemni_broj',
+  'datum_prijema_zalbe',
+  'broj_resenja',
+  'datum_vracanja_na_dopunu',
+  'rok_za_dopunu',
+  'datum_prijema_dopune',
+  'napomena',
+];
+
 const copyZalba = (zalba) => {
   modalMode.value = 'create';
 
-  // Copy all fields from the existing zalba
-  form.value = { ...zalba };
+  // Krece se od praznog formulara, pa se prenose samo osnovni podaci. Sve iz
+  // sekcija "Комисија и решавање" i "Тужба упућена Управном суду" ostaje prazno,
+  // jer se odnosi na staru zalbu.
+  resetForm();
 
-  // Clear ID and timestamp fields (we want a new record)
-  delete form.value.id;
-  delete form.value.datum_unosa;
-  delete form.value.datum_azuriranja;
-  delete form.value.created_at;
-  delete form.value.updated_at;
-
-  // Keep prijemni_broj and all other fields copied for user convenience
+  POLJA_OSNOVNIH_PODATAKA.forEach((polje) => {
+    const vrednost = zalba[polje];
+    form.value[polje] = (vrednost === null || vrednost === undefined) ? '' : vrednost;
+  });
 
   // Handle podnosilac relationship
   if (zalba.podnosilac) {
@@ -1502,18 +1513,21 @@ const copyZalba = (zalba) => {
     form.value.osnov_zalbe = zalba.osnov_zalbe;
   }
 
-  // Convert all date fields from ISO format to yyyy-MM-dd
-  const dateFields = [
-    'datum_prijema_zalbe', 'datum_vracanja_na_dopunu', 'rok_za_dopunu',
-    'datum_prijema_dopune', 'datum_predaje_komisiji', 'datum_resavanja_na_zk',
-    'datum_ekspedicije_ds_organu', 'datum_isticanja_donosenje', 'datum_prijema_tuzbe_od_us',
-    'datum_ekspedicije_odgovora_zk', 'datum_prijema_odluke_us',
-    'datum_donosenja_odluke_us', 'datum_resenja_zk_po_presudi_us', 'dostavnica'
+  // Institucija se obicno sama popuni iz podnosioca (watch), ali ako podnosilac
+  // nije ucitan kao objekat, uzima se vrednost sa same zalbe.
+  if (!form.value.institucija) {
+    form.value.institucija = zalba.podnosilac?.institucija_podnosioca_zalbe || zalba.institucija || '';
+  }
+
+  // Datumi osnovnih podataka - skracivanje eventualnog ISO oblika na yyyy-MM-dd
+  const datumskaPolja = [
+    'datum_prijema_zalbe', 'datum_vracanja_na_dopunu',
+    'rok_za_dopunu', 'datum_prijema_dopune',
   ];
 
-  dateFields.forEach(field => {
-    if (form.value[field]) {
-      form.value[field] = form.value[field].split('T')[0];
+  datumskaPolja.forEach(polje => {
+    if (form.value[polje]) {
+      form.value[polje] = String(form.value[polje]).split('T')[0];
     }
   });
 
