@@ -2226,9 +2226,10 @@ class IzvestajController extends Controller
             }
         }
 
+        // Unutar institucije idu najnovije zalbe prvo - isto kao u Excel izvozu.
         return $query->orderBy('inst_min.min_datum', 'asc')
                     ->orderBy('pz.institucija_podnosioca_zalbe', 'asc')
-                    ->orderBy('z.datum_prijema_zalbe', 'asc');
+                    ->orderBy('z.datum_prijema_zalbe', 'desc');
     }
 
     /**
